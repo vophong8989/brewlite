@@ -230,7 +230,7 @@ Slug chỉ dùng làm dữ liệu trao đổi; UI hiển thị tiếng Việt. C
 3. Sử dụng `AbortController` để kết thúc yêu cầu sau khoảng **75 giây** theo đề xuất Sprint 1. Đây là timeout **UI**, không phải cam kết thời gian Render khởi động. Lỗi timeout/mạng có thể không có HTTP response nên không được tự gán mã HTTP.
 4. Nếu HTTP 200 và `[]`: hiển thị **“Hiện chưa có đồ uống”**; nếu có mảng sản phẩm: hiển thị thẻ với giá theo `vi-VN` và nhãn **“Hết hàng”** khi `available=false`.
 5. Nếu HTTP lỗi hoặc dữ liệu không hợp lệ: hiển thị error state có nút **“Thử lại”**, không hiển thị dữ liệu cũ như thể kết quả mới hợp lệ. Dừng timer khi unmount/hủy yêu cầu.
-6. Màn hình `/menu` hoạt động tốt ở **375 px**, không tràn ngang; `/` chuyển hướng `/menu`; PWA có manifest hợp lệ (NFR-04-AC4).
+6. Màn hình `/menu` hoạt động tốt ở **375 px**, không tràn ngang; `/` và `/menu` cùng hiển thị màn hình Menu ở Sprint 1; PWA có manifest, cần kiểm chứng khả năng cài đặt trên trình duyệt hỗ trợ (NFR-04-AC4).
 
 ## 8. Truy vết test dự kiến
 

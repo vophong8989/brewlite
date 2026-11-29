@@ -1,4 +1,3 @@
-
 # Bối cảnh và phạm vi (Context and Scope)
 
 **Phiên bản:** 1.0  
@@ -186,7 +185,7 @@ Các nội dung dưới đây không thuộc phạm vi thực hiện của Assig
 
 | Mã | Rủi ro | Mức độ | Hướng xử lý |
 |---|---|---|---|
-| RSK-01 | Thời gian khoảng một tháng không đủ để hoàn thành MVP, kiểm thử và triển khai production. | Cao | Ưu tiên toàn bộ Must; chia công việc giữa A và Phong; kiểm tra tiến độ theo tuần; loại bỏ Should/Could khi có nguy cơ trễ hạn. |
+| RSK-01 | Thời gian khoảng một tháng không đủ để hoàn thành MVP, kiểm thử và triển khai production. | Cao | Ưu tiên toàn bộ Must; chia công việc giữa Tài và Phong; kiểm tra tiến độ theo tuần; loại bỏ Should/Could khi có nguy cơ trễ hạn. |
 | RSK-02 | Render free ngủ sau thời gian không truy cập, gây chậm hoặc lỗi khi demo và smoke test. | Cao | Gọi `/health` trước demo; bổ sung retry và thời gian chờ cold start trong smoke test; kiểm tra URL trước nghiệm thu. |
 | RSK-03 | Render Postgres free hết hạn trước thời điểm nghiệm thu, làm mất khả năng truy cập dữ liệu. | Cao | Tạo database production gần ngày bàn giao; ghi ngày tạo/hết hạn; duy trì migration/seed và phương án chuyển sang database miễn phí dự phòng. |
 | RSK-04 | Đặt đơn đồng thời gây trừ tồn kho sai, tồn kho âm hoặc tạo đơn khi đã hết hàng. | Cao | Kiểm tra tồn kho theo sản phẩm và cập nhật trong cùng transaction; rollback khi không đủ hàng; viết integration test cho trường hợp lỗi và yêu cầu đồng thời. |

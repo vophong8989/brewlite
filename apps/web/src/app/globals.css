@@ -17,7 +17,7 @@ body { margin: 0; }
 .category, .soldout { font-size: 12px; border-radius: 999px; padding: 5px 10px; }
 .category { background: #e6f0e9; color: #225a40; }
 .soldout { background: #fff0e3; color: #ae500d; }
-.drink-card h2 { font-size: 19px; margin: 12px 0 6px; }
+.drink-card h3 { font-size: 19px; margin: 12px 0 6px; }
 .drink-description { font-size: 14px; color: #66756b; line-height: 1.55; min-height: 42px; margin: 0; }
 .price { font-size: 20px; font-weight: bold; margin-bottom: 3px; }
 .state-panel { padding: 48px 20px; text-align: center; background: white; border: 1px solid #e1e7df; border-radius: 18px; }
