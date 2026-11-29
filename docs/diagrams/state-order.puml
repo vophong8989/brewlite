@@ -1,0 +1,34 @@
+@startuml
+title BrewLite — Vòng đời Order (sandbox V2.3)
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam state {
+  BackgroundColor #E8F3FF
+  BorderColor #46607A
+  ArrowColor #475467
+}
+[*] --> PENDING : POST /orders thành công\ntrừ kho, COMMIT
+PENDING --> PENDING : Payment FAILED 402\ngiữ kho đã trừ
+PENDING --> PAID : Payment SUCCESS 200\ntransaction COMMIT
+PAID --> PREPARING : STAFF/MANAGER
+PREPARING --> READY : STAFF/MANAGER
+READY --> COMPLETED : STAFF/MANAGER
+COMPLETED --> [*]
+state "CANCELLED\n(FR-10: Should)" as CANCELLED #FFF2CC
+PENDING -[#A67C00,dashed]-> CANCELLED : Đề xuất: quá hạn\nchưa triển khai
+note bottom of PENDING
+  expiresAt = createdAt + 30 phút.
+  V2.3 chưa có lazy expiration;
+  không hủy thủ công, không hoàn kho.
+end note
+note bottom of READY
+  Queue: PAID, PREPARING, READY.
+  PATCH chỉ cho bước liền kề.
+  Replay Payment không đổi trạng thái.
+end note
+note bottom of CANCELLED
+  Chỉ là trạng thái trong enum/thiết kế;
+  đường nét đứt không khả dụng ở V2.3.
+end note
+@enduml

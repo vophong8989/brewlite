@@ -1,9 +1,7 @@
 @startuml
-' BrewLite - Task 2.2, UC-01 Checkout
-' Nguồn: srs.md v1.0, uc-01-checkout.md v1.0
-' UTF-8
-
-title BrewLite - UC-01: Đặt và thanh toán đơn hàng
+' BrewLite UC-01 — candidate 1.2, V2.3 sandbox / 30-11-2026
+' UI is target design, not integrated frontend evidence.
+title BrewLite — UC-01: Đặt đơn và thanh toán
 hide footbox
 autonumber
 skinparam backgroundColor #FFFFFF
@@ -14,167 +12,123 @@ skinparam sequence {
   LifeLineBorderColor #667085
   ParticipantBorderColor #344054
   ParticipantBackgroundColor #E8F3FF
-  ParticipantFontColor #101828
   GroupBorderColor #98A2B3
   GroupBackgroundColor #F8FAFC
 }
-
-actor "Customer" as C
-participant "Next.js UI" as UI
+actor Customer as C
+participant "Next.js UI\n(thiết kế mục tiêu)" as UI
 participant "NestJS API" as API
-database "Database" as DB
-participant "Payment Simulator\n(module nội bộ NestJS)" as PS
-
-C -> UI : Xác nhận giỏ hàng và nhấn Đặt đơn
-activate UI
-UI -> UI : Kiểm tra giỏ không rỗng, quantity 1..20, size S/M/L
-note over UI,API
-  Tiền VND là số nguyên; UUID cho ID.
-  JWT chứa sub, role; note tối đa 200 ký tự.
-  FR-10/FR-11 nếu triển khai: xem uc-01-checkout.md.
-end note
-
-group Tạo đơn: POST /orders
-  UI -> API : POST /orders\nAuthorization: Bearer <JWT>\nBody: items (productId, size, toppings, quantity, note)
-  activate API
-  API -> API : Kiểm tra JWT và role CUSTOMER; validate body
-  alt Thiếu/sai/hết hạn JWT (EX-01)
-    API --> UI : HTTP 401
-    UI --> C : Yêu cầu đăng nhập lại
-  else STAFF/MANAGER (EX-02)
-    API --> UI : HTTP 403
-    UI --> C : Thông báo không đủ quyền
-  else Giỏ/dữ liệu sai (EX-03)
-    API --> UI : HTTP 400 VALIDATION_ERROR
-    UI --> C : Hiển thị lỗi để sửa giỏ
-  else Dữ liệu hợp lệ
-    API -> DB : BEGIN TRANSACTION
-    activate DB
-    API -> DB : Đọc sản phẩm, size, topping và tồn kho
-    DB --> API : Dữ liệu giá và tồn kho
-    alt Sản phẩm không tồn tại (EX-04)
+database "PostgreSQL" as DB
+C -> UI : Xác nhận giỏ hàng
+UI -> API : POST /orders\nBearer JWT; items[]
+API -> DB : Kiểm tra user hiện tại theo JWT sub
+DB --> API : User và role
+alt JWT không hợp lệ / user không tồn tại (EX-01)
+  API --> UI : 401 UNAUTHORIZED
+else Role khác CUSTOMER (EX-02)
+  API --> UI : 403 FORBIDDEN
+else Body không hợp lệ (EX-03)
+  API --> UI : 400 VALIDATION_ERROR
+else Hợp lệ
+  group Tạo đơn — một transaction Read Committed
+    API -> DB : BEGIN
+    API -> API : Gộp quantity theo Product ID\nSắp xếp ID
+    API -> DB : SELECT Product ORDER BY id FOR UPDATE\nTham số SQL được bind
+    API -> DB : Đọc product, size, topping, stock sau khóa
+    DB --> API : Dữ liệu hiện tại
+    alt Thiếu sản phẩm (EX-04)
       API -> DB : ROLLBACK
-      DB --> API : Đã rollback
-      API --> UI : HTTP 404 PRODUCT_NOT_FOUND
-      UI --> C : Sản phẩm không tồn tại, cập nhật giỏ
-    else Hết hàng / không đủ kho (EX-05)
+      API --> UI : 404 PRODUCT_NOT_FOUND
+    else Không đủ kho / ngừng bán (EX-05)
       API -> DB : ROLLBACK
-      DB --> API : Đã rollback
-      API --> UI : HTTP 409 OUT_OF_STOCK
-      UI --> C : Hết hàng, chỉnh số lượng\nKhông có đơn mới
-    else Đủ hàng
-      API -> API : Tính lại unitPrice, lineTotal, totalAmount\nKhông tin giá client gửi
-      API -> DB : INSERT Order(PENDING), OrderItem\nTrừ tồn kho theo sản phẩm trong transaction
-      DB --> API : Đã ghi dữ liệu
-      API -> DB : COMMIT
-      DB --> API : Thành công
-      API --> UI : HTTP 201, orderId(UUID), PENDING, totalAmount
-      UI --> C : Hiển thị mã đơn, tổng tiền và PENDING
+      API --> UI : 409 OUT_OF_STOCK
+    else Size/topping/giá không hợp lệ (EX-03)
+      API -> DB : ROLLBACK
+      API --> UI : 400 VALIDATION_ERROR
+    else Hợp lệ
+      API -> API : Tính giá nguyên VND và snapshot
+      API -> DB : UPDATE stock có điều kiện, theo ID
+      API -> DB : INSERT Order PENDING, items, toppings
+      alt Ghi thất bại
+        API -> DB : ROLLBACK toàn bộ
+        API --> UI : Lỗi theo nguyên nhân (409 hoặc 500)
+      else Ghi thành công
+        API -> DB : COMMIT
+        API --> UI : 201 Order (id, PENDING, totalAmount, items...)
+      end
     end
-    deactivate DB
   end
-  deactivate API
 end
-
 note over API,DB
-  Kho trừ ngay khi tạo đơn PENDING.
-  Thanh toán FAILED không hoàn kho.
-  Transaction lỗi: không tạo đơn, không trừ kho một phần.
+  P2034: chỉ retry transaction đã rollback, tối đa 3 lần thực thi.
+  maxWait 10s, timeout mỗi transaction 15s.
+  FR-10/11 chưa triển khai: không hoàn kho khi FAILED,
+  discountAmount = 0; expiresAt chưa kích hoạt auto-cancel.
 end note
-
-opt Chỉ khi POST /orders đã trả 201
-  C -> UI : Chọn WALLET hoặc CARD (ALT-01)\nXác nhận thanh toán
-  loop Lần thử mới khi đơn PENDING; dừng khi SUCCESS hoặc không retry (ALT-02)
-    UI -> UI : Tạo Idempotency-Key mới cho lần thử này
-    group Thanh toán: POST /payments
-      UI -> API : POST /payments\nAuthorization: Bearer <JWT>\nIdempotency-Key: <key>\nBody: {orderId, method, simulate}
-      activate API
-      API -> API : Kiểm tra JWT, role CUSTOMER và header
-      alt JWT thiếu/sai/hết hạn (EX-01)
-        API --> UI : HTTP 401
-        UI --> C : Đăng nhập lại; không tạo đơn lần nữa
-      else STAFF/MANAGER (EX-02)
-        API --> UI : HTTP 403
-        UI --> C : Không đủ quyền
-      else Thiếu Idempotency-Key (EX-07)
-        API --> UI : HTTP 400
-        UI --> C : Yêu cầu thử lại với header hợp lệ
-      else Có key và quyền hợp lệ
-        API -> DB : Kiểm tra orderId thuộc userId từ JWT
-        activate DB
-        DB --> API : Kết quả quyền sở hữu
-        alt Đơn không tồn tại hoặc của người khác (EX-10)
-          API --> UI : HTTP 404
-        else Đúng chủ đơn
-          note over API,DB : Nếu tranh chấp: rollback, đọc lại key trong phạm vi user;
-          note over API,DB : yêu cầu mới trên đơn đã PAID trả 409, replay trả kết quả cũ.
-          API -> DB : Tra (userId, key) và requestHash đã lưu
-          DB --> API : Kết quả tra cứu
-          alt Cùng user/key/body đã lưu (ALT-03)
-            API --> UI : Trả lại đúng HTTP/body đã lưu (200 hoặc 402)
-            note over API,PS : Không chạy mô phỏng thanh toán lần nữa
-          else Cùng user/key, body khác (EX-08)
-            API --> UI : HTTP 422 IDEMPOTENCY_KEY_REUSED
-          else Key chưa được xử lý
-            API -> DB : Kiểm tra trạng thái Order của user
-            DB --> API : Trạng thái hiện tại
-            alt Đơn không còn PENDING (EX-09)
-              API --> UI : HTTP 409 ORDER_NOT_PAYABLE
-            else Đơn PENDING của Customer
-              API -> PS : Gọi module thanh toán nội bộ (WALLET/CARD)\nKết quả SUCCESS/FAILED
-              note right of PS
-                PAYMENT_ALLOW_SIMULATE=true:
-                cho phép simulate SUCCESS/FAILED.
-                Nếu false: bỏ qua simulate,
-                mặc định SUCCESS.
-              end note
-              alt Kết quả SUCCESS (MAIN)
-                PS --> API : SUCCESS
-                note over API,DB : Ghi Payment và cập nhật Order trong cùng transaction; tối đa một SUCCESS/Order
-                API -> DB : BEGIN TRANSACTION
-                API -> DB : Cập nhật Order PENDING -> PAID có điều kiện;\nghi Payment SUCCESS, key/hash/kết quả nếu thành công
+opt Chỉ khi tạo đơn thành công
+  UI --> C : Hiển thị PENDING và tổng tiền
+  C -> UI : Chọn WALLET/CARD (ALT-01)
+  loop Khi còn cần thanh toán hoặc xác minh kết quả
+    UI -> API : POST /payments\nBearer JWT; Idempotency-Key; {orderId,method,simulate?}
+    API -> DB : Kiểm tra user và role hiện tại
+    alt JWT thiếu/sai/hết hạn (EX-01)
+      API --> UI : 401 UNAUTHORIZED
+    else Role không được phép (EX-02)
+      API --> UI : 403 FORBIDDEN
+    else Key/body sai (EX-07)
+      API --> UI : 400 VALIDATION_ERROR
+    else Hợp lệ
+      API -> API : Chuẩn hóa input, tính SHA-256 requestHash
+      group Thanh toán — một transaction Read Committed
+        API -> DB : BEGIN
+        API -> DB : SELECT Order WHERE id AND userId FOR UPDATE
+        alt Đơn không tồn tại hoặc không đúng chủ (EX-10)
+          API -> DB : ROLLBACK
+          API --> UI : 404 (không có code riêng)
+        else Đúng chủ
+          API -> DB : Đọc Payment theo (userId, key)
+          alt Cùng hash (ALT-03)
+            API -> DB : COMMIT (chỉ đọc)
+            API --> UI : Replay đúng status/body 200 hoặc 402
+          else Khác hash (EX-08)
+            API -> DB : ROLLBACK
+            API --> UI : 422 IDEMPOTENCY_KEY_REUSED
+          else Key mới
+            API -> API : Kiểm tra Order PENDING
+            alt Không còn PENDING (EX-09)
+              API -> DB : ROLLBACK
+              API --> UI : 409 ORDER_NOT_PAYABLE
+            else PENDING
+              API -> API : Mô phỏng thanh toán nội bộ\n(không gọi cổng ngân hàng)
+              alt SUCCESS
+                API -> DB : UPDATE Order PENDING -> PAID có điều kiện
+                API -> DB : INSERT Payment SUCCESS + response/key/hash
                 API -> DB : COMMIT
-                DB --> API : Đã lưu
-                API --> UI : HTTP 200 SUCCESS, orderStatus=PAID
-              else Kết quả FAILED (EX-06 / ALT-02)
-                PS --> API : FAILED
-                note over API,DB : Ghi Payment và cập nhật Order trong cùng transaction; tối đa một SUCCESS/Order
-                API -> DB : BEGIN TRANSACTION
-                API -> DB : Ghi Payment FAILED, lưu key/hash/kết quả\nGiữ Order PENDING
-                API -> DB : COMMIT
-                DB --> API : Đã lưu
-                API --> UI : HTTP 402 PAYMENT_DECLINED
+                API --> UI : 200 SUCCESS, orderStatus=PAID
+              else FAILED (EX-06, ALT-02)
+                API -> DB : INSERT Payment FAILED + response/key/hash
+                API -> DB : COMMIT; giữ PENDING
+                API --> UI : 402 PAYMENT_DECLINED
               end
             end
           end
         end
-        deactivate DB
       end
-      deactivate API
     end
-
-    alt UI nhận 200 SUCCESS
-      UI --> C : Xác nhận PAID; chuyển sang màn hình theo dõi
-    else UI nhận 402 PAYMENT_DECLINED
-      UI --> C : Báo thất bại, cho thử lại bằng key mới
-      note over C,UI : Chỉ thử lại với key mới khi còn PENDING
-    else Không nhận được phản hồi / cold start (EX-13)
-      UI --> C : Thông báo đang kiểm tra, không kết luận thất bại
-      opt Gửi lại yêu cầu để truy hồi kết quả
-        UI -> API : POST /payments với cùng key và cùng body
-        activate API
-        API -> DB : Tra kết quả theo userId, key và requestHash
-        activate DB
-        DB --> API : Kết quả trước đó nếu đã lưu
-        deactivate DB
-        API --> UI : HTTP/body đã lưu nếu có
-        deactivate API
-      end
-    else 401/403/400/404/409/422
-      UI --> C : Thông báo lỗi tương ứng; không tự tạo Payment mới
+    note over API,DB
+      Nếu INSERT gặp P2002: rollback transaction đầu,
+      thực thi lại toàn bộ transaction một lần; đọc key thắng.
+      Không trả thành công trước COMMIT.
+    end note
+    alt 200
+      UI --> C : Hiển thị PAID; không lặp tiếp
+    else 402
+      UI --> C : Có thể thử lại bằng key mới khi còn PENDING
+    else Mất phản hồi (EX-13)
+      UI --> C : Chưa xác định kết quả; gửi lại cùng key và body
+    else Lỗi xác định khác
+      UI --> C : Hiển thị lỗi; không tự tạo Payment mới
     end
   end
 end
-
-deactivate UI
 @enduml

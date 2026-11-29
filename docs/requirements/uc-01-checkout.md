@@ -176,3 +176,7 @@ Mã TC dưới đây là mã gợi ý cho task kiểm thử sau, chưa thay th�
 **Điều kiện nghiệm thu UC-01:** Hoàn thành luồng chính và các nhánh lỗi Must; các nhánh gắn FR-10/FR-11 chỉ bắt buộc nếu nhóm quyết định triển khai chức năng Should tương ứng. Kiểm thử phải bảo đảm không tạo đơn khi transaction thất bại, không hoàn kho sau thanh toán FAILED và không xử lý trùng thanh toán.
 
 **Bổ sung 25/11:** Ghi Payment và chuyển trạng thái có điều kiện trong cùng transaction; bảo đảm không có hai Payment SUCCESS trên cùng Order. Key trùng giữa hai user không va chạm. Không coi thay đổi thiết kế đã triển khai; xem [ADR-007](../architecture/adr/007-order-payment-design.md).
+
+## Đối chiếu sandbox V2.3 — 30/11/2026
+
+Luồng MAIN/ALT/EX và mã AC được giữ nguyên. [Sequence](../diagrams/sequence-checkout.puml) ghi khóa Product trước đọc kho và khóa Order trước replay; [API V2.3](../api-contract-v2.3.md) mô tả chính xác 404 không code riêng, 400 thiếu/sai key, hash khi bật/tắt simulate. `expiresAt` tồn tại nhưng EX-12 chưa có lazy expiration; ALT-04 chưa thực thi. Luồng UI và polling vẫn là thiết kế mục tiêu; backend đã kiểm thử local, chưa có chứng cứ E2E.

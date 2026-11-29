@@ -31,3 +31,5 @@ Backend Sprint 1 còn trong giai đoạn hoàn thiện schema/migration. Cần t
 ## Kiểm chứng còn thiếu
 
 Jest/ESLint/Prettier/Nest build của repo, Prisma validate, migration/seed, giao dịch đồng thời, quyền sở hữu, HTTP status, health DB down, Docker và tích hợp frontend/backend. Logic domain thuần không thay thế các kiểm thử này.
+
+**Đối chiếu 30/11/2026:** [Phụ lục sandbox V2.3](007-sandbox-v2.3-addendum.md) ghi hành vi và kiểm thử đã xác minh. Điểm 6 (lazy connect) vẫn là mục tiêu; điểm 9 (hash) được làm rõ trong phụ lục. Giữ trạng thái đề xuất, không tự coi nhóm đã duyệt.

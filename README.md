@@ -21,7 +21,7 @@ Xem menu → Chọn tùy chọn (Size/Topping) → Giỏ hàng → Đặt đơn 
 ## 2. Công nghệ sử dụng (Tech Stack)
 
 - **Frontend:** Next.js (App Router, TypeScript, mobile-first/PWA; manifest qua `src/app/manifest.ts`, chưa triển khai Service Worker)
-- **Backend:** NestJS (TypeScript, Prisma ORM, JWT + Passport, `class-validator`, `@nestjs/terminus`, `@nestjs/swagger`)
+- **Backend:** NestJS (TypeScript, Prisma ORM, JWT + Passport, strict request parser (sandbox), `class-validator`, `@nestjs/terminus`, `@nestjs/swagger`)
 - **Database:** PostgreSQL
 - **Container & CI/CD:** Docker, Docker Compose, GitHub Actions, GHCR, gitleaks
 - **Triển khai (Production):** Vercel (Web) + Render Web Service (API) + Render PostgreSQL
@@ -88,8 +88,10 @@ brewlite/
 
 ## 5. Kiểm thử (Test)
 
+**Mốc backend local V2.3 (30/11/2026):** 276 regression + 16 Integration Test PostgreSQL thật đạt; 11 endpoint có Swagger. Chưa merge API lên main. [Hướng dẫn, kết quả và giới hạn](docs/verification/sandbox-v2.3/README.md), [API V2.3](docs/api-contract-v2.3.md).
+
 - **Frontend component test:** tại `apps/web`, chạy `npm test` (Jest); `npm run lint` để kiểm tra mã nguồn. Backend test trên main: chờ tích hợp.
-- **Integration Test & E2E Test (Playwright):** Sẽ bổ sung ở Sprint 2 (tuần 5).
+- **Integration Test:** đã chạy local trên sandbox, lệnh `npm run test:integration` tại API sau khi tích hợp. CI và E2E (Playwright) chưa nghiệm thu.
 
 ---
 
@@ -124,3 +126,5 @@ brewlite/
 Cột "Trạng thái" được cập nhật khi PR tương ứng merge vào `main`. Tài liệu đã merge không đồng nghĩa quyết định thiết kế đã được cả nhóm phê duyệt hoặc tính năng đã nghiệm thu.
 
 **Giới hạn tại mốc 29/11/2026:** main có Menu Sprint 1, tài liệu và cấu hình CI; backend Sprint 2 đang được kiểm thử riêng trong sandbox. Chưa xác nhận luồng end-to-end, CD, production hay khả năng cài đặt PWA. Khi FR-10 chưa triển khai, đơn PENDING bỏ dở có thể tiếp tục giữ tồn kho; không có cơ chế tự hoàn kho.
+
+**Đối chiếu 30/11/2026:** [ma trận sandbox V2.3](docs/traceability-v2.3.md), [ADR-007 bổ sung](docs/architecture/adr/007-sandbox-v2.3-addendum.md), [CI evidence PR #11](docs/continuous-integration/README.md). Các tạo phẩm deployment và API trên main vẫn chờ tích hợp.

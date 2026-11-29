@@ -363,3 +363,7 @@ Nếu không triển khai FR-10, chỉ ghi nhận giới hạn RSK-15: đơn PEN
 | Sau Must | FR-02, FR-10, FR-11, FR-13, FR-12 và lọc giá tùy tiến độ. |
 
 NFR-02 đến NFR-05 triển khai xuyên suốt và bắt buộc hoàn thành trước nghiệm thu. NFR-01 và NFR-06 là Should. Quy tắc ưu tiên Must là FR-01 và FR-03 đến FR-09, không bao gồm FR-02.
+
+## Phụ lục đối chiếu hiện thực sandbox V2.3 — 30/11/2026
+
+Giữ nguyên các FR/NFR và AC v1.1; đây không phải phê duyệt thay đổi yêu cầu. [API V2.3](../api-contract-v2.3.md) mô tả body lỗi/giới hạn input thực tế; [Traceability](../traceability-matrix.md) và [minh chứng](../verification/sandbox-v2.3/README.md) phân biệt backend local, main và các yêu cầu chưa nghiệm thu. FR-10/11/12/13 chưa thực thi, FR-02 chưa có filter server; FR-04 và giao diện/polling Sprint 2 chưa nghiệm thu. INT-T12 đạt 200/503/200 sau startup, không chứng minh cold start production. Không thay đổi mức ưu tiên hoặc điều kiện nghiệm thu.

@@ -21,17 +21,17 @@
 | Theo dõi 5 giây, READY/COMPLETED | FR-09; US-10 | FR-09-AC1, FR-09-AC2 |
 | STAFF/MANAGER xử lý trạng thái | FR-09; US-11 | FR-09-AC3, FR-09-AC4 |
 
-## Nhánh cố ý lược bỏ
+## Nhánh cố ý lược bỏ / thể hiện gián tiếp
 
 - **ALT-04 / EX-11:** FR-11 khuyến mãi là Should; chỉ có ghi chú.
 - **EX-12:** FR-10 lazy expiration là Should; chỉ có ghi chú.
-- **EX-13:** Không đi sâu retry mạng, cold start hoặc HTTP 503; đã có sequence và SRS.
+- **EX-13:** Retry mạng được thể hiện ở mức giữ key/body; cold start và 503 xem sequence/SRS.
 - **Chi tiết Payment idempotency:** Chỉ thể hiện quyết định trả kết quả cũ; giao dịch và request hash nằm ở sequence diagram.
 - **FR-12/FR-13:** Chức năng Could, ngoài luồng nghiệp vụ Must.
 
-## Cập nhật luồng song song
+## Cập nhật 30/11/2026 (đối chiếu V2.3)
 
-- Nhánh Next.js UI: polling `GET /orders/:id` mỗi 5 giây; hiển thị READY, dừng khi COMPLETED/CANCELLED hoặc rời màn hình (FR-09-AC1, FR-09-AC2).
-- Nhánh Cashier/Manager: đăng nhập UC-09, HTTP 200 tiếp tục hoặc HTTP 401 kết thúc; sau đó xử lý PAID đến COMPLETED (FR-05-AC3, FR-09-AC3, FR-09-AC4).
-
-**Dự thảo cập nhật 25/11/2026:** key thanh toán có phạm vi theo user; kiểm tra quyền sở hữu, replay trước xét trạng thái yêu cầu mới, cập nhật PAID có điều kiện để tránh hai SUCCESS. Xem [ADR-007](../architecture/adr/007-order-payment-design.md).
+- [Activity lifecycle](activity-end-to-end.puml) thể hiện thứ tự nghiệp vụ, không đồng bộ hai session. [Activity tracking](activity-order-tracking.puml) mô tả polling độc lập mỗi 5 giây, READY thông báo, dừng khi trạng thái cuối hoặc rời màn hình; không dừng tác vụ nhân viên.
+- [State Order](state-order.puml) phân biệt chuyển trạng thái Must đã kiểm thử và CANCELLED (FR-10) chưa triển khai.
+- Read Committed, khóa Product trước đọc và kiểm tra tồn kho. Thanh toán khóa Order đúng chủ, replay trước kiểm tra PENDING. Xem [ADR-007 bổ sung](../architecture/adr/007-sandbox-v2.3-addendum.md).
+- INT-T03/04/05/06/07/09/11, INT-X02/03/04 đã đạt sandbox; UI vẫn là thiết kế mục tiêu. Giữ các liên kết FR/UC/AC ở bảng trên.
