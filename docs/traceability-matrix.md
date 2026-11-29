@@ -34,11 +34,11 @@
 | FR-12 | US-14; UC-15 | [Class-01](diagrams/class-domain.puml) (`LoyaltyTransaction` mở rộng) | Chuyển trạng thái `COMPLETED` (Could); code: TBD | TBD |
 | FR-13 | US-15; UC-16 | [Class-01](diagrams/class-domain.puml) (`Product`) | `POST /products`; `PATCH /products/:id`; `PATCH /products/:id/stock` (Could); code: TBD | TBD |
 | NFR-01 | US-01, US-17; UC-03 | [ARCH-API](architecture/architecture.md), [ARCH-WEB](architecture/architecture.md) | `GET /products` (mục tiêu p95); code: TBD | TBD |
-| NFR-02 | US-05, US-06, US-18; UC-08, UC-09 | [Sequence-01](diagrams/sequence-checkout.puml), [Class-01](diagrams/class-domain.puml), Deploy-01 (TBD), [ARCH-API](architecture/architecture.md), [ARCH-DB](architecture/architecture.md) | JWT, bcrypt, seed, CI secret scan; code: TBD | TBD |
-| NFR-03 | US-17, US-18; UC-03 | Deploy-01 (TBD), [ARCH-API](architecture/architecture.md), [ARCH-DB](architecture/architecture.md) | `GET /health`; migration/seed; code: TBD | TBD |
+| NFR-02 | US-05, US-06, US-18; UC-08, UC-09 | [Sequence-01](diagrams/sequence-checkout.puml), [Class-01](diagrams/class-domain.puml), [Deploy-01](diagrams/deployment-production.puml), [ARCH-API](architecture/architecture.md), [ARCH-DB](architecture/architecture.md) | JWT, bcrypt, seed, CI secret scan; code: TBD | TBD |
+| NFR-03 | US-17, US-18; UC-03 | [Deploy-01](diagrams/deployment-production.puml), [ARCH-API](architecture/architecture.md), [ARCH-DB](architecture/architecture.md) | `GET /health`; migration/seed; code: TBD | TBD |
 | NFR-04 | US-01, US-17 | [Activity-01](diagrams/activity-end-to-end.puml), [ARCH-WEB](architecture/architecture.md) | Menu UI / PWA; code: TBD | TBD |
-| NFR-05 | US-17, US-18 | Deploy-01 (TBD), ARCH-CI (TBD) | GitHub Actions; Docker; HTTPS; code: TBD | TBD |
-| NFR-06 | US-18 | [Sequence-01](diagrams/sequence-checkout.puml), ARCH-CI (TBD) | Unit / Integration / E2E tests; code: TBD | TBD |
+| NFR-05 | US-17, US-18 | [Deploy-01](diagrams/deployment-production.puml), [ARCH-CI](architecture/architecture.md) | GitHub Actions; Docker; HTTPS; code: TBD | TBD |
+| NFR-06 | US-18 | [Sequence-01](diagrams/sequence-checkout.puml), [ARCH-CI](architecture/architecture.md) | Unit / Integration / E2E tests; code: TBD | TBD |
 
 ---
 
@@ -48,3 +48,4 @@
 |---|---|---|---|
 | 2026-11-22 | PR #1 (`chore/init-repo-structure`) | Võ Quốc Phong | Khởi tạo cấu trúc 5 cột cho 19 yêu cầu (`FR-01..FR-13`, `NFR-01..NFR-06`), điền danh sách endpoint dự kiến và đặt trạng thái `TBD` cho các tạo phẩm chưa merge lên `main`. |
 | 2026-11-23 | `docs/traceability-update` (PR dự kiến) | Tài | Liên kết các tạo phẩm yêu cầu, UML và kiến trúc đã có; giữ `TBD` cho Deploy-01, ARCH-CI, mã nguồn và kiểm thử chưa xác minh. Chưa xác nhận phạm vi chi tiết của từng sơ đồ; cần review đối chiếu FR trước khi merge. |
+| 2026-11-30 | `docs/deployment-diagram` | Võ Quốc Phong | Bổ sung sơ đồ triển khai `deployment-production` (ISS-08), cập nhật liên kết `Deploy-01` (NFR-02, NFR-03, NFR-05) và `ARCH-CI` (NFR-05, NFR-06) thay cho `TBD`. |

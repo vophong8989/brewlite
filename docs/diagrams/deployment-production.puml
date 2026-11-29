@@ -1,0 +1,163 @@
+@startuml
+title BrewLite - Tổng quan triển khai (Deploy-01)
+
+' =========================================================
+' 1. CẤU HÌNH BỐ CỤC & GIAO DIỆN
+' =========================================================
+top to bottom direction
+skinparam shadowing false
+skinparam nodesep 45
+skinparam ranksep 45
+skinparam backgroundColor #FFFFFF
+skinparam defaultTextAlignment center
+skinparam noteTextAlignment left
+
+skinparam rectangle {
+  BackgroundColor #F8FAFC
+  BorderColor #53677B
+  FontStyle bold
+}
+skinparam node {
+  BackgroundColor #E8F3FF
+  BorderColor #46607A
+}
+skinparam component {
+  BackgroundColor #E8F3FF
+  BorderColor #46607A
+}
+skinparam database {
+  BackgroundColor #E8F3FF
+  BorderColor #46607A
+}
+skinparam cloud {
+  BackgroundColor #E8F3FF
+  BorderColor #46607A
+}
+skinparam artifact {
+  BackgroundColor #FFF2CC
+  BorderColor #9E7B2F
+}
+skinparam note {
+  BackgroundColor #FFFBEB
+  BorderColor #B7950B
+}
+
+' =========================================================
+' 2. KHAI BÁO CÁC VÙNG & THÀNH PHẦN
+' =========================================================
+
+' --- Cột trái: CI / CD (GitHub) ---
+rectangle "CI (GitHub)" as AREA_CI {
+  artifact "GitHub Environment: production\nSecret: RENDER_DEPLOY_HOOK\nVars: API_URL, WEB_URL" as GH_ENV
+
+  node "GitHub Repository\n(main, tag vX.Y.Z)" <<service>> as GH_REPO
+
+  node "GitHub Actions Runner" <<execution environment>> as GH_RUNNER {
+    component "cd.yml (push tag vX.Y.Z)\nGITHUB_TOKEN: packages write (tự cấp)" <<pipeline>> as CD_YML
+    component "ci.yml (PR / push main)\nInstall → Lint →\nUnit Test → Build" <<pipeline>> as CI_YML
+    component "secret-scan.yml (PR)\n(gitleaks)" <<pipeline>> as SECRET_YML
+    database "Postgres Service\n(:5432 test)" <<container>> as CI_DB
+  }
+
+  node "GHCR\n(api-image: semver, SHA)" <<registry>> as GHCR
+  component "smoke-test\n(chờ ~90s)" <<pipeline>> as SMOKE
+  component "rollback-guide" <<pipeline>> as ROLLBACK
+}
+
+note top of GH_ENV
+  Secret lưu ở GitHub Secrets,
+  Render Env và Vercel Env;
+  không lưu trong repo.
+end note
+
+' --- Cột phải (Trên): Môi trường Local ---
+rectangle "Local (docker-compose)" as AREA_LOCAL {
+  node "Trình duyệt (localhost)" <<execution environment>> as LOCAL_BROWSER
+
+  node "docker-compose" <<execution environment>> as DOCKER_COMPOSE {
+    node "api :3001\n(NestJS + Payments)" <<container>> as LOCAL_API
+    node "web :3000\n(Next.js)" <<container>> as LOCAL_WEB
+    database "db :5432\n(PostgreSQL, volume)" <<container>> as LOCAL_DB
+  }
+}
+
+note bottom of LOCAL_DB
+  Nạp biến môi trường từ .env
+end note
+
+' --- Cột phải (Giữa): Người dùng ---
+node "Người dùng (Internet)\n(Trình duyệt / PWA)" <<device>> as USER
+
+' --- Cột phải (Dưới): Môi trường Production ---
+rectangle "Production" as AREA_PROD {
+  node "Render Web Service\nNestJS API ($PORT)\nPaymentsModule nội bộ" <<container>> as RENDER_API
+  cloud "Vercel (CDN)\nNext.js Web/PWA\nEnv: NEXT_PUBLIC_API_URL" <<service>> as VERCEL_WEB
+  database "Render Postgres\nInternal URL :5432\nPersistent Disk" <<service>> as RENDER_DB
+  database "Neon Postgres\n(:5432 - dự phòng)" <<service>> as NEON_DB
+}
+
+note bottom of RENDER_DB
+  Render Web Service:
+  - Health check: GET /health
+  - Log stdout (Pino), không log secret
+  - prisma migrate deploy trước khi mở cổng $PORT
+  - Free ngủ ~15 phút; V1: pull GHCR (V2: build Git)
+  Render Postgres:
+  - Không public (chỉ Internal URL)
+  - Gói free hết hạn sau 30 ngày
+  - Dự phòng Neon: đổi DATABASE_URL
+end note
+
+' =========================================================
+' 3. ĐỊNH VỊ LƯỚI BỐ CỤC (ẨN)
+' =========================================================
+GH_ENV -[hidden]right-> GH_REPO
+GH_REPO -[hidden]right-> LOCAL_BROWSER
+CI_YML -[hidden]right-> SECRET_YML
+GHCR -[hidden]right-> SMOKE
+SMOKE -[hidden]-> ROLLBACK
+
+LOCAL_API -[hidden]right-> LOCAL_WEB
+LOCAL_DB -[hidden]-> USER
+RENDER_API -[hidden]right-> VERCEL_WEB
+RENDER_DB -[hidden]right-> NEON_DB
+
+' =========================================================
+' 4. LUỒNG KẾT NỐI
+' =========================================================
+
+' --- 4.1. Runtime request & DB test (Nét liền) ---
+LOCAL_BROWSER --> LOCAL_API : HTTP :3001, CORS
+LOCAL_BROWSER --> LOCAL_WEB : HTTP :3000
+LOCAL_API --> LOCAL_DB : TCP :5432
+CI_YML --> CI_DB : TCP :5432 (test)
+USER --> RENDER_API : HTTPS :443\n(REST, JWT, CORS)
+USER --> VERCEL_WEB : HTTPS :443
+RENDER_API --> RENDER_DB : TCP :5432\n(Internal URL)
+
+' --- 4.2. Kích hoạt CI/CD (1-6) & DB dự phòng (Nét đứt) ---
+GH_REPO ..> GH_RUNNER : kích hoạt
+GH_ENV ..> CD_YML : secret/vars
+CD_YML ..> CI_YML : (1) gọi lại CI
+CD_YML ..> GHCR : (2) build & push image
+CD_YML ..> RENDER_API : (3) Deploy Hook\nHTTPS :443
+GHCR ..> RENDER_API : (4) pull image (V1)
+CI_YML ..> SMOKE : (5) sau deploy
+SMOKE ..> RENDER_API : (5a) /health, /products
+SMOKE ..> VERCEL_WEB : (5b) /menu
+SMOKE ..> ROLLBACK : (6) lỗi → dừng
+RENDER_API ..> NEON_DB : TCP :5432\n(dự phòng)
+
+' --- 4.3. Git integration (Nét chấm) ---
+GH_REPO -[dotted]-> VERCEL_WEB : Git integration\n(merge main)
+
+' =========================================================
+' 5. CHÚ THÍCH KÝ HIỆU
+' =========================================================
+legend right
+  |= Ký hiệu nét |= Ý nghĩa |
+  | `--->` (Nét liền) | Runtime request & DB test |
+  | `..>` (Nét đứt) | Kích hoạt CI/CD (1-6) & DB dự phòng |
+  | `···>` (Nét chấm) | Git integration (merge main) |
+endlegend
+@enduml
