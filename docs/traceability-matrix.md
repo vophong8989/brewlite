@@ -42,9 +42,10 @@
 
 ---
 
-## 3. Nhật ký cập nhật## 3. Nhật ký cập nhật
+## 3. Nhật ký cập nhật
 
 | Ngày | PR / Nhánh | Người cập nhật | Phần đã điền / Thay đổi |
 |---|---|---|---|
 | 2026-11-22 | PR #1 (`chore/init-repo-structure`) | Võ Quốc Phong | Khởi tạo cấu trúc 5 cột cho 19 yêu cầu (`FR-01..FR-13`, `NFR-01..NFR-06`), điền danh sách endpoint dự kiến và đặt trạng thái `TBD` cho các tạo phẩm chưa merge lên `main`. |
-| 2026-11-23 | `docs/traceability-update` (PR dự kiến) | Tài | Liên kết các tạo phẩm yêu cầu, UML và kiến trúc đã có; giữ `TBD` cho Deploy-01, ARCH-CI, mã nguồn và kiểm thử chưa xác minh. Chưa xác nhận phạm vi chi tiết của từng sơ đồ; cần review đối chiếu FR trước khi merge. |
+| 2026-11-23 | `docs/traceability-update` (#<số PR>) | Tài | Liên kết các tạo phẩm yêu cầu, UML và kiến trúc đã có; giữ `TBD` cho Deploy-01, ARCH-CI, mã nguồn và kiểm thử chưa xác minh. Chưa xác nhận phạm vi chi tiết của từng sơ đồ; cần review đối chiếu FR trước khi merge. |
+| 2026-11-30 | chore/repo-cleanup (#<số PR>) | Võ Quốc Phong | Sửa định dạng tiêu đề nhật ký và dòng PR dự kiến; không đổi nội dung ma trận. |
