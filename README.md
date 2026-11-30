@@ -20,15 +20,17 @@ Xem menu → Chọn tùy chọn (Size/Topping) → Giỏ hàng → Đặt đơn 
 
 ## 2. Công nghệ sử dụng (Tech Stack)
 
-- **Frontend:** Next.js (App Router, TypeScript, mobile-first/PWA với Serwist / `manifest.webmanifest`)
-- **Backend:** NestJS (TypeScript, Prisma ORM, JWT + Passport, `class-validator`, `@nestjs/terminus`, `@nestjs/swagger`)
+- **Frontend:** Next.js (App Router, TypeScript, mobile-first/PWA; manifest qua `src/app/manifest.ts`, chưa triển khai Service Worker)
+- **Backend:** NestJS (TypeScript, Prisma ORM, JWT + Passport, strict request parser (sandbox), `class-validator`, `@nestjs/terminus`, `@nestjs/swagger`)
 - **Database:** PostgreSQL
 - **Container & CI/CD:** Docker, Docker Compose, GitHub Actions, GHCR, gitleaks
 - **Triển khai (Production):** Vercel (Web) + Render Web Service (API) + Render PostgreSQL
 
 ---
 
-## 3. Cấu trúc repository
+## 3. Cấu trúc repository (mục tiêu)
+
+Cây bên dưới gồm cả tạo phẩm dự kiến của Sprint 2; không phải danh sách tất cả tệp đang có trên main.
 
 ```text
 brewlite/
@@ -72,21 +74,30 @@ brewlite/
 2. **Chạy toàn bộ hệ thống bằng Docker Compose:**
    Sẽ bổ sung ở Sprint 2 (tuần 5) sau khi hoàn thiện `docker-compose.yml`.
 
-3. **Chạy từng dịch vụ (`apps/api` và `apps/web`):**
-   Sẽ bổ sung ở Sprint 1 (tuần 3) sau khi khởi tạo mã nguồn ứng dụng.
+3. **Chạy frontend Sprint 1:** từ thư mục gốc, với Node.js 22 theo CI:
+
+   ```bash
+   cd apps/web
+   npm ci
+   npm run dev
+   ```
+
+   Mở `http://localhost:3000/menu` hoặc `/`. Cấu hình `NEXT_PUBLIC_API_URL` trong `.env.local` của web trỏ đến API đang chạy (ví dụ `http://localhost:3001`). Nếu API chưa có, menu sẽ hiển thị lỗi kết nối; không phải luồng end-to-end đã hoàn thành. Backend chính thức chưa có trên main tại mốc 29/11/2026; hướng dẫn chạy API sẽ bổ sung khi tích hợp.
 
 ---
 
 ## 5. Kiểm thử (Test)
 
-- **Unit Test & Component Test:** Sẽ bổ sung ở Sprint 1 (tuần 3).
-- **Integration Test & E2E Test (Playwright):** Sẽ bổ sung ở Sprint 2 (tuần 5).
+**Mốc backend local V2.3 (30/11/2026):** 276 regression + 16 Integration Test PostgreSQL thật đạt; 11 endpoint có Swagger. Chưa merge API lên main. [Hướng dẫn, kết quả và giới hạn](docs/verification/sandbox-v2.3/README.md), [API V2.3](docs/api-contract-v2.3.md).
+
+- **Frontend component test:** tại `apps/web`, chạy `npm test` (Jest); `npm run lint` để kiểm tra mã nguồn. Backend test trên main: chờ tích hợp.
+- **Integration Test:** đã chạy local trên sandbox, lệnh `npm run test:integration` tại API sau khi tích hợp. CI và E2E (Playwright) chưa nghiệm thu.
 
 ---
 
 ## 6. Đóng gói (Build)
 
-- **Build Frontend (`apps/web`) & Backend (`apps/api`):** Sẽ bổ sung ở Sprint 1 (tuần 3).
+- **Build Frontend:** tại `apps/web`, cấu hình `NEXT_PUBLIC_API_URL` rồi chạy `npm run build`. Backend build trên main: chờ tích hợp.
 - **Build Docker Image cho API:** Sẽ bổ sung ở Sprint 2 (tuần 5).
 
 ---
@@ -94,7 +105,7 @@ brewlite/
 ## 7. Triển khai (Deploy), Bảo mật & Hoàn tác (Rollback)
 
 - **Quy tắc khởi động an toàn (dự kiến):** Khi `NODE_ENV=production`, API sẽ từ chối khởi động nếu `JWT_SECRET` hoặc các mật khẩu tài khoản mặc định (`SEED_STAFF_PASSWORD`, `SEED_MANAGER_PASSWORD`) vẫn giữ giá trị mẫu `change-me` hoặc bị bỏ trống. Quy tắc này sẽ được cài đặt cùng khung backend ở Sprint 1 (tuần 3) và chưa có trong mã nguồn hiện tại.
-- **Triển khai Production (Vercel + Render + GitHub Actions CD):** Sẽ bổ sung ở Sprint 2 (tuần 5). Xem chi tiết tại `docs/deployment.md`.
+- **Triển khai Production (Vercel + Render + GitHub Actions CD):** Sẽ bổ sung ở Sprint 2 (tuần 5). Tài liệu `docs/deployment.md` sẽ được bổ sung khi triển khai.
 - **Quy trình Rollback khi sự cố:** Sẽ bổ sung ở Sprint 2 (tuần 5).
 
 ---
@@ -105,11 +116,15 @@ brewlite/
 |---|---|---|
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Quy ước nhánh, commit, quy trình PR và Definition of Done (DoD) | Có trong PR khởi tạo repo |
 | [docs/backlog.md](docs/backlog.md) | Danh sách công việc (Product & Sprint Backlog) cho Sprint 1 và Sprint 2 | Có trong PR khởi tạo repo |
-| [docs/traceability-matrix.md](docs/traceability-matrix.md) | Ma trận truy vết yêu cầu (`FR`/`NFR`) – thiết kế – code – kiểm thử | Có trong PR khởi tạo repo |
-| [docs/requirements/srs.md](docs/requirements/srs.md) | Đặc tả yêu cầu phần mềm (SRS) chức năng và phi chức năng | Sẽ được thêm bằng PR sau |
-| [docs/requirements/user-stories.md](docs/requirements/user-stories.md) | Danh sách User Stories (`US-01..US-18`) và tiêu chí chấp nhận | Sẽ được thêm bằng PR sau |
-| [docs/requirements/uc-01-checkout.md](docs/requirements/uc-01-checkout.md) | Đặc tả chi tiết use-case trọng tâm Đặt và thanh toán đơn hàng (`UC-01`) | Sẽ được thêm bằng PR sau |
-| [docs/architecture/architecture.md](docs/architecture/architecture.md) | Mô tả kiến trúc hệ thống và các quyết định kiến trúc | Sẽ được thêm bằng PR sau |
-| [docs/api-contract.md](docs/api-contract.md) | Đặc tả hợp đồng giao tiếp API (endpoints, request/response, mã lỗi) | Sẽ được thêm bằng PR sau |
+| [docs/traceability-matrix.md](docs/traceability-matrix.md) | Ma trận truy vết yêu cầu (`FR`/`NFR`) – thiết kế – code – kiểm thử | Đã có trên main; cập nhật truy vết theo tiến độ |
+| [docs/requirements/srs.md](docs/requirements/srs.md) | Đặc tả yêu cầu phần mềm (SRS) chức năng và phi chức năng | Đã có trên main; nội dung v1.1 còn chờ chốt khi áp dụng |
+| [docs/requirements/user-stories.md](docs/requirements/user-stories.md) | Danh sách User Stories (`US-01..US-18`) và tiêu chí chấp nhận | Đã có trên main; nội dung v1.1 còn chờ chốt khi áp dụng |
+| [docs/requirements/uc-01-checkout.md](docs/requirements/uc-01-checkout.md) | Đặc tả chi tiết use-case trọng tâm Đặt và thanh toán đơn hàng (`UC-01`) | Đã có trên main; nội dung v1.1 còn chờ chốt khi áp dụng |
+| [docs/architecture/architecture.md](docs/architecture/architecture.md) | Mô tả kiến trúc hệ thống và các quyết định kiến trúc | Đã có trên main; nội dung v1.1 còn chờ chốt khi áp dụng |
+| [docs/api-contract.md](docs/api-contract.md) | Đặc tả hợp đồng giao tiếp API (endpoints, request/response, mã lỗi) | Đã có trên main; nội dung v1.1 còn chờ chốt khi áp dụng |
 
-Cột "Trạng thái" được cập nhật khi PR tương ứng merge vào `main`, và liên kết tới tệp chưa có sẽ hoạt động sau khi tệp được thêm.
+Cột "Trạng thái" được cập nhật khi PR tương ứng merge vào `main`. Tài liệu đã merge không đồng nghĩa quyết định thiết kế đã được cả nhóm phê duyệt hoặc tính năng đã nghiệm thu.
+
+**Giới hạn tại mốc 29/11/2026:** main có Menu Sprint 1, tài liệu và cấu hình CI; backend Sprint 2 đang được kiểm thử riêng trong sandbox. Chưa xác nhận luồng end-to-end, CD, production hay khả năng cài đặt PWA. Khi FR-10 chưa triển khai, đơn PENDING bỏ dở có thể tiếp tục giữ tồn kho; không có cơ chế tự hoàn kho.
+
+**Đối chiếu 30/11/2026:** [ma trận sandbox V2.3](docs/traceability-v2.3.md), [ADR-007 bổ sung](docs/architecture/adr/007-sandbox-v2.3-addendum.md), [CI evidence PR #11](docs/continuous-integration/README.md). Các tạo phẩm deployment và API trên main vẫn chờ tích hợp.

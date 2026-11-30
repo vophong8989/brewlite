@@ -27,7 +27,7 @@ Tệp nguồn: [`c4-container.puml`](../diagrams/c4-container.puml).
 
 Trong Level 2, Browser/PWA **tải frontend** từ ARCH-WEB (Vercel), rồi trực tiếp **gọi REST API** ARCH-API (Render); ARCH-API kết nối ARCH-DB nội bộ. ARCH-PAY chỉ là module trong ARCH-API, không phải container riêng. ARCH-CI/ARCH-REG là hạ tầng hỗ trợ build/deploy, không thuộc runtime.
 
-Sơ đồ triển khai production thuộc **Task 3.2**: [`deployment-production.puml`](../diagrams/deployment-production.puml). Tài liệu này chỉ tham chiếu sơ đồ do thành viên phụ trách Task 3.2 quản lý.
+Sơ đồ triển khai production thuộc **Task 3.2**: `deployment-production.puml` (TBD trên main). Tài liệu này chỉ tham chiếu sơ đồ do thành viên phụ trách Task 3.2 quản lý.
 
 Các thành phần có mã truy vết:
 
@@ -63,9 +63,11 @@ Frontend được Vercel phục vụ qua HTTPS nhưng **Browser/PWA của ngư�
 
 ## 5. Dữ liệu, transaction và migration
 
+**Đối chiếu sandbox V2.3:** [ADR-007 bổ sung](adr/007-sandbox-v2.3-addendum.md) mô tả lock, isolation, retry, kiểm thử và giới hạn triển khai. Kiến trúc production bên dưới là mục tiêu, chưa xác nhận triển khai.
+
 - Prisma là ORM theo D1 (ADR-002). `prisma migrate deploy` áp dụng migration đã commit trong môi trường production, không dùng `migrate dev` hoặc `migrate reset` ở production.
-- `POST /orders`: validate JWT/role và body; kiểm tra sản phẩm/tồn kho; server tính lại giá VND nguyên; một `$transaction` tạo Order PENDING, OrderItem và trừ stock theo Product. Thiếu hàng rollback, HTTP 409 OUT_OF_STOCK, không tạo đơn.
-- `POST /payments`: kiểm tra quyền sở hữu rồi tra `(userId, idempotencyKey)` + requestHash trước trạng thái PENDING; cùng user/key/body trả nguyên kết quả cũ (kể cả 402); cùng user/key khác body trả 422. Không lấy userId từ body. Cập nhật trạng thái có điều kiện để không tạo hai SUCCESS cho một Order. Ghi Payment và cập nhật Order cùng transaction: SUCCESS chuyển PAID, FAILED giữ PENDING và **không hoàn kho**. `PAYMENT_ALLOW_SIMULATE=false` bỏ qua simulate và mặc định SUCCESS.
+- `POST /orders`: validate JWT/role và body; kiểm tra sản phẩm/tồn kho; server tính lại giá VND nguyên; một `$transaction` tạo Order PENDING, OrderItem và trừ stock theo Product. Sandbox dùng Read Committed, khóa Product theo ID trước đọc tồn kho/giá, cập nhật có điều kiện; retry P2034 tối đa 3 lần thực thi. Thiếu hàng rollback, HTTP 409 OUT_OF_STOCK, không tạo đơn.
+- `POST /payments`: trong transaction Read Committed khóa Order đúng chủ rồi tra `(userId, idempotencyKey)` + requestHash trước trạng thái PENDING; cùng user/key/body trả nguyên kết quả cũ (kể cả 402); cùng user/key khác body trả 422. Không lấy userId từ body. Cập nhật trạng thái có điều kiện để không tạo hai SUCCESS cho một Order. Ghi Payment và cập nhật Order cùng transaction: SUCCESS chuyển PAID, FAILED giữ PENDING và **không hoàn kho**. `PAYMENT_ALLOW_SIMULATE=false` bỏ qua simulate và mặc định SUCCESS.
 - Nếu triển khai FR-10, lazy expiration ở GET /orders, GET /orders/:id, POST /payments; cập nhật có điều kiện và hoàn kho đúng một lần trong transaction. Seed tạo STAFF/MANAGER từ biến môi trường, không commit password.
 - DB production không mở truy cập public; Neon free chỉ là phương án dự phòng đổi `DATABASE_URL`, cần chạy migration/seed có chủ đích.
 
@@ -116,3 +118,10 @@ Frontend được Vercel phục vụ qua HTTPS nhưng **Browser/PWA của ngư�
 ## 10. Đồng bộ thiết kế Sprint 2 (dự thảo)
 
 [ADR-007](adr/007-order-payment-design.md) ghi quyết định về số tiền Int, snapshot, index, FK Payment và migration. PrismaService dự kiến kết nối lười; health cần thử DB up/down và không lộ DSN. Nếu Docker vẫn migrate trước start, container có thể không chạy khi DB down. Đây là thiết kế mục tiêu, chưa khẳng định khớp schema thực tế của Phong.
+
+## 11. Trạng thái thực thi 30/11/2026
+
+- Sandbox V2.3: 276 regression + 16 integration đã đạt, 11 API có OpenAPI ngoài production; [minh chứng](../verification/sandbox-v2.3/README.md).
+- Strict parser hiện thực các DTO Orders/Payments/Staff; không thay thế bằng class-validator tự động nếu chưa chứng minh tương đương validation. PrismaService hiện eager `$connect()` khi init; lazy connect vẫn là mục tiêu ADR, không phải hiện trạng. INT-T12 chỉ chứng minh outage sau khởi động và recovery.
+- Main tại 7ffacb7 chưa có API; CI evidence PR #11 đã merge, chưa chứng minh full pipeline. Deployment Diagram, frontend Sprint 2, Compose, CD và production cần phối hợp với Phong. Không dùng sơ đồ C4 làm bằng chứng deployment.
+- Giữ nguyên ranh giới modular monolith, actor, MoSCoW và ADR đã được chấp nhận. Các đề xuất mới cần review chung.

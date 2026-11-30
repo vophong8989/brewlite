@@ -1,9 +1,9 @@
 @startuml
 ' BrewLite - Task 2.3 - Domain Class Diagram
-' Nguồn: srs.md v1.0; uc-01-checkout.md v1.0; sequence-checkout.puml
+' Nguồn: srs.md v1.1; uc-01-checkout.md v1.1; sequence-checkout.puml
 ' UTF-8
 
-title BrewLite - Task 2.3: Domain Class Diagram (dự thảo 1.1)
+title BrewLite - Task 2.3: Domain Class Diagram (đối chiếu sandbox V2.3; đề xuất 1.2)
 left to right direction
 hide circle
 skinparam shadowing false
@@ -57,6 +57,10 @@ package "Danh mục sản phẩm" {
     +price: Int
     +available: Boolean
   }
+  class ProductTopping {
+    +productId: UUID
+    +toppingId: UUID
+  }
   enum Size {
     S
     M
@@ -92,7 +96,6 @@ package "Đơn hàng và thanh toán" {
   }
   class Payment {
     +id: UUID
-    +userId: UUID
     +amount: Int
     +method: PaymentMethod
     +status: PaymentStatus
@@ -142,10 +145,11 @@ package "Mở rộng (Should / Could)" {
 User "1" -- "0..*" Order : đặt / sở hữu >
 Order "1" *-- "1..*" OrderItem : chứa >
 OrderItem "0..*" --> "1" Product : tham chiếu sản phẩm >
-Product "1" *-- "1..*" ProductSize : có mức giá size >
+Product "1" *-- "0..*" ProductSize : có mức giá size >
 OrderItem "1" *-- "0..*" OrderItemTopping : lưu topping đã chọn >
 OrderItemTopping "0..*" --> "0..1" Topping : tham chiếu topping >
-Product "0..*" -- "0..*" Topping : topping cho phép >
+Product "1" -- "0..*" ProductTopping
+Topping "1" -- "0..*" ProductTopping
 Order "1" -- "0..*" Payment : các lần thanh toán >
 User "1" -- "0..*" Payment : phạm vi key >
 Order "0..*" --> "0..1" Promotion : áp dụng mã >
@@ -165,7 +169,9 @@ end note
 note bottom of Product
   Tồn kho chỉ theo Product; size/topping
   không làm thay đổi đơn vị tồn kho.
-  Product liên kết các topping được phép chọn.
+  ProductTopping: PK(productId, toppingId).
+  ProductSize: UNIQUE(productId, size).
+  Domain mong có ít nhất một size cho món bán.
   Trừ kho trong transaction tạo Order PENDING.
   Thanh toán FAILED không hoàn kho.
   FR-13 (Could): ngừng bán bằng available,
@@ -194,19 +200,21 @@ note bottom of Order
   Không có FR-11: discountAmount = 0.
   Mỗi đơn tối đa một Promotion (nếu FR-11).
   Thời gian lưu UTC, xuất ISO 8601.
-  CANCELLED chỉ được kích hoạt nếu có FR-10.
+  CANCELLED có trong enum; FR-10 chưa triển khai.
   expiresAt = createdAt + 30 phút.
   Int VND: 0..2147483647.
 end note
 
 note right of Payment
   UNIQUE(userId, idempotencyKey); lưu requestHash.
+  userId và orderId là FK được biểu diễn bằng liên kết.
   userId phải khớp chủ Order.
   Cùng user/key + body: trả lại HTTP/body đã lưu
   (SUCCESS 200 hoặc FAILED 402), không ghi Payment mới.
   Cùng user/key khác body: 422 IDEMPOTENCY_KEY_REUSED.
   Payment SUCCESS + Order PAID ghi cùng transaction.
-  Cập nhật có điều kiện; tối đa một SUCCESS mỗi Order.
+  Khóa Order và cập nhật có điều kiện;
+  một SUCCESS/Order theo logic service (chưa có partial index).
   FK Order: onDelete Restrict.
   Payment FAILED: Order vẫn PENDING, kho giữ nguyên.
   responseStatus/responseBody là dữ liệu kỹ thuật
@@ -214,22 +222,24 @@ note right of Payment
 end note
 
 note right of Promotion
-  Chỉ là mô hình mở rộng FR-11 (Should).
+  Chỉ là mô hình mở rộng FR-11 (Should); chưa có trong schema.
   FIXED: VND; PERCENT: tỷ lệ phần trăm.
   Mã phải còn hạn; giảm không vượt subtotal.
   Giảm theo phần trăm làm tròn xuống VND.
 end note
 
 note bottom of LoyaltyTransaction
-  Chỉ là mô hình mở rộng FR-12 (Could).
+  Chỉ là mô hình mở rộng FR-12 (Could); chưa có trong schema.
   points = floor(Order.totalAmount / 10000)
   khi Order chuyển COMPLETED.
   UNIQUE(orderId): một đơn cộng điểm tối đa một lần.
 end note
 
 legend bottom
+  UUID là kiểu logic; Prisma String / PostgreSQL TEXT.
+  Các FK khác biểu diễn bằng liên kết, không lặp thuộc tính.
   |= Màu nền |= Phạm vi |
-  |<#E8F3FF> Xanh nhạt | Must - domain cốt lõi |
+  |<#E8F3FF> Xanh nhạt | Domain cốt lõi sandbox V2.3 |
   |<#FFF2CC> Vàng nhạt | Should - FR-11 Promotion |
   |<#F0E8FF> Tím nhạt | Could - FR-12 LoyaltyTransaction |
 endlegend

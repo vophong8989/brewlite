@@ -1,0 +1,3287 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/products": {
+      "get": {
+        "operationId": "ProductsController_findAll",
+        "summary": "Danh sách đồ uống (FR-01)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Danh sách menu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                      },
+                      "name": {
+                        "type": "string",
+                        "example": "Cà phê sữa đá"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "basePrice": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0,
+                        "maximum": 2147483647,
+                        "example": 29000,
+                        "description": "Đơn vị VND, số nguyên."
+                      },
+                      "imageUrl": {
+                        "type": "string",
+                        "example": "/images/menu/ca-phe-sua-da.svg",
+                        "nullable": true
+                      },
+                      "category": {
+                        "type": "string",
+                        "example": "coffee"
+                      },
+                      "available": {
+                        "type": "boolean",
+                        "example": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "description",
+                      "basePrice",
+                      "imageUrl",
+                      "category",
+                      "available"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ],
+        "description": "Public; gồm cả sản phẩm không khả dụng. available=false khi hết hàng hoặc ngừng bán.",
+        "security": []
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "operationId": "ProductsController_findOne",
+        "summary": "Chi tiết đồ uống (FR-03)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                    },
+                    "name": {
+                      "type": "string",
+                      "example": "Cà phê sữa đá"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "basePrice": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 0,
+                      "maximum": 2147483647,
+                      "example": 29000,
+                      "description": "Đơn vị VND, số nguyên."
+                    },
+                    "imageUrl": {
+                      "type": "string",
+                      "example": "/images/menu/ca-phe-sua-da.svg",
+                      "nullable": true
+                    },
+                    "category": {
+                      "type": "string",
+                      "example": "coffee"
+                    },
+                    "available": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "sizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "S",
+                              "M",
+                              "L"
+                            ],
+                            "example": "S"
+                          },
+                          "extraPrice": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "example": 29000,
+                            "description": "Đơn vị VND, số nguyên."
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "extraPrice"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "toppings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Trân châu"
+                          },
+                          "price": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "example": 29000,
+                            "description": "Đơn vị VND, số nguyên."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "price"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "description",
+                    "basePrice",
+                    "imageUrl",
+                    "category",
+                    "available",
+                    "sizes",
+                    "toppings"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ. (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        400
+                      ],
+                      "example": 400
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Bad Request"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Dữ liệu không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy sản phẩm. (PRODUCT_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        404
+                      ],
+                      "example": 404
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Not Found"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không tìm thấy sản phẩm."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "PRODUCT_NOT_FOUND"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ],
+        "description": "Public; size và topping khả dụng. Dùng ID đúng như API menu trả về.",
+        "security": []
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "summary": "Kiểm tra API và PostgreSQL",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Khả dụng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ],
+                      "example": "ok"
+                    },
+                    "db": {
+                      "type": "string",
+                      "enum": [
+                        "up"
+                      ],
+                      "example": "up"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "db"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB không khả dụng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "error"
+                      ],
+                      "example": "error"
+                    },
+                    "db": {
+                      "type": "string",
+                      "enum": [
+                        "down"
+                      ],
+                      "example": "down"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "db"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Health"
+        ],
+        "description": "Public; không cache. HTTP 503 có cấu trúc riêng, không lộ lỗi DB.",
+        "security": []
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Tài khoản mới, không trả JWT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                    },
+                    "email": {
+                      "type": "string",
+                      "format": "email",
+                      "maxLength": 254,
+                      "example": "customer@example.com",
+                      "description": "Chuẩn hóa trim và chữ thường trước khi lưu/tra cứu."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "CUSTOMER"
+                      ],
+                      "example": "CUSTOMER"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "name",
+                    "role"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ. (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        400
+                      ],
+                      "example": 400
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Bad Request"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Dữ liệu không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email đã được sử dụng. (EMAIL_TAKEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        409
+                      ],
+                      "example": 409
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Conflict"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Email đã được sử dụng."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "EMAIL_TAKEN"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Đăng ký khách hàng (FR-05)",
+        "description": "Public; chỉ tạo CUSTOMER, không nhận role và trường lạ. Email chuẩn hóa.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Khách hàng mẫu",
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "description": "Độ dài sau khi trim."
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254,
+                    "example": "customer@example.com",
+                    "description": "Chuẩn hóa trim và chữ thường trước khi lưu/tra cứu."
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "example": "ExampleOnly123!",
+                    "description": "Ít nhất 8 ký tự, có chữ và số; tối đa 72 byte UTF-8.",
+                    "minLength": 8
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JWT và thông tin công khai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string",
+                      "description": "JWT Bearer; không chia sẻ token."
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email",
+                          "maxLength": 254,
+                          "example": "customer@example.com",
+                          "description": "Chuẩn hóa trim và chữ thường trước khi lưu/tra cứu."
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "CUSTOMER",
+                            "STAFF",
+                            "MANAGER"
+                          ],
+                          "example": "CUSTOMER"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "email",
+                        "name",
+                        "role"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "accessToken",
+                    "user"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ. (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        400
+                      ],
+                      "example": 400
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Bad Request"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Dữ liệu không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Email hoặc mật khẩu không đúng. (INVALID_CREDENTIALS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ],
+                      "example": 401
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Email hoặc mật khẩu không đúng."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_CREDENTIALS"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Đăng nhập (FR-05)",
+        "description": "Public; CUSTOMER, STAFF hoặc MANAGER. Sai thông tin xác thực trả 401 chung.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "customer@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "example": "ExampleOnly123!",
+                    "description": "Không trim; tối đa 72 byte UTF-8 khi xác thực."
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "operationId": "OrdersController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Đơn PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING"
+                      ],
+                      "example": "PENDING"
+                    },
+                    "subtotal": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 0,
+                      "maximum": 2147483647,
+                      "example": 29000,
+                      "description": "Đơn vị VND, số nguyên."
+                    },
+                    "discountAmount": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 0,
+                      "maximum": 2147483647,
+                      "example": 0,
+                      "description": "Đơn vị VND, số nguyên."
+                    },
+                    "totalAmount": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 0,
+                      "maximum": 2147483647,
+                      "example": 29000,
+                      "description": "Đơn vị VND, số nguyên."
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2026-11-30T00:00:00.000Z"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2026-11-30T00:00:00.000Z"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                          },
+                          "productId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                          },
+                          "productName": {
+                            "type": "string",
+                            "example": "Cà phê sữa đá"
+                          },
+                          "size": {
+                            "type": "string",
+                            "enum": [
+                              "S",
+                              "M",
+                              "L"
+                            ],
+                            "example": "S"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 20,
+                            "example": 1
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 200,
+                            "nullable": true
+                          },
+                          "unitPrice": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "example": 29000,
+                            "description": "Đơn vị VND, số nguyên."
+                          },
+                          "lineTotal": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "example": 29000,
+                            "description": "Đơn vị VND, số nguyên."
+                          },
+                          "toppings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "toppingId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640",
+                                  "nullable": true
+                                },
+                                "toppingName": {
+                                  "type": "string"
+                                },
+                                "price": {
+                                  "type": "integer",
+                                  "format": "int32",
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "example": 29000,
+                                  "description": "Đơn vị VND, số nguyên."
+                                }
+                              },
+                              "required": [
+                                "toppingId",
+                                "toppingName",
+                                "price"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "productId",
+                          "productName",
+                          "size",
+                          "quantity",
+                          "note",
+                          "unitPrice",
+                          "lineTotal",
+                          "toppings"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "subtotal",
+                    "discountAmount",
+                    "totalAmount",
+                    "createdAt",
+                    "expiresAt",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ. (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        400
+                      ],
+                      "example": 400
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Bad Request"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Dữ liệu không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token thiếu hoặc không hợp lệ. (UNAUTHORIZED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ],
+                      "example": 401
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token thiếu hoặc không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "UNAUTHORIZED"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện thao tác. (FORBIDDEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        403
+                      ],
+                      "example": 403
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không có quyền thực hiện thao tác."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy sản phẩm. (PRODUCT_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        404
+                      ],
+                      "example": 404
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Not Found"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không tìm thấy sản phẩm."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "PRODUCT_NOT_FOUND"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sản phẩm không đủ tồn kho hoặc không còn bán. (OUT_OF_STOCK)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        409
+                      ],
+                      "example": 409
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Conflict"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Sản phẩm không đủ tồn kho hoặc không còn bán."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "OUT_OF_STOCK"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tạo đơn hàng (FR-06)",
+        "description": "CUSTOMER. Server tính giá, gộp tồn kho, khóa dòng sản phẩm và tạo PENDING trong một transaction. expiresAt sau 30 phút; tự hủy chưa triển khai.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "productId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "S",
+                            "M",
+                            "L"
+                          ],
+                          "example": "S"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 20,
+                          "example": 1
+                        },
+                        "toppingIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                          },
+                          "maxItems": 20,
+                          "uniqueItems": true
+                        },
+                        "note": {
+                          "type": "string",
+                          "maxLength": 200
+                        }
+                      },
+                      "required": [
+                        "productId",
+                        "size",
+                        "quantity"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "OrdersController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Lịch sử",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING",
+                          "PAID",
+                          "PREPARING",
+                          "READY",
+                          "COMPLETED",
+                          "CANCELLED"
+                        ],
+                        "example": "PENDING"
+                      },
+                      "subtotal": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0,
+                        "maximum": 2147483647,
+                        "example": 29000,
+                        "description": "Đơn vị VND, số nguyên."
+                      },
+                      "discountAmount": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0,
+                        "maximum": 2147483647,
+                        "example": 0,
+                        "description": "Đơn vị VND, số nguyên."
+                      },
+                      "totalAmount": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0,
+                        "maximum": 2147483647,
+                        "example": 29000,
+                        "description": "Đơn vị VND, số nguyên."
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-30T00:00:00.000Z"
+                      },
+                      "expiresAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-30T00:00:00.000Z"
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                            },
+                            "productId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                            },
+                            "productName": {
+                              "type": "string",
+                              "example": "Cà phê sữa đá"
+                            },
+                            "size": {
+                              "type": "string",
+                              "enum": [
+                                "S",
+                                "M",
+                                "L"
+                              ],
+                              "example": "S"
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 20,
+                              "example": 1
+                            },
+                            "note": {
+                              "type": "string",
+                              "maxLength": 200,
+                              "nullable": true
+                            },
+                            "unitPrice": {
+                              "type": "integer",
+                              "format": "int32",
+                              "minimum": 0,
+                              "maximum": 2147483647,
+                              "example": 29000,
+                              "description": "Đơn vị VND, số nguyên."
+                            },
+                            "lineTotal": {
+                              "type": "integer",
+                              "format": "int32",
+                              "minimum": 0,
+                              "maximum": 2147483647,
+                              "example": 29000,
+                              "description": "Đơn vị VND, số nguyên."
+                            },
+                            "toppings": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "toppingId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640",
+                                    "nullable": true
+                                  },
+                                  "toppingName": {
+                                    "type": "string"
+                                  },
+                                  "price": {
+                                    "type": "integer",
+                                    "format": "int32",
+                                    "minimum": 0,
+                                    "maximum": 2147483647,
+                                    "example": 29000,
+                                    "description": "Đơn vị VND, số nguyên."
+                                  }
+                                },
+                                "required": [
+                                  "toppingId",
+                                  "toppingName",
+                                  "price"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "productId",
+                            "productName",
+                            "size",
+                            "quantity",
+                            "note",
+                            "unitPrice",
+                            "lineTotal",
+                            "toppings"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "subtotal",
+                      "discountAmount",
+                      "totalAmount",
+                      "createdAt",
+                      "expiresAt",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token thiếu hoặc không hợp lệ. (UNAUTHORIZED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ],
+                      "example": 401
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token thiếu hoặc không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "UNAUTHORIZED"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện thao tác. (FORBIDDEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        403
+                      ],
+                      "example": 403
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không có quyền thực hiện thao tác."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lịch sử đơn của tôi (FR-08)",
+        "description": "CUSTOMER; chỉ đơn của JWT hiện tại, mới nhất trước."
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "operationId": "OrdersController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết và thanh toán",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "PAID",
+                        "PREPARING",
+                        "READY",
+                        "COMPLETED",
+                        "CANCELLED"
+                      ],
+                      "example": "PENDING"
+                    },
+                    "subtotal": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 0,
+                      "maximum": 2147483647,
+                      "example": 29000,
+                      "description": "Đơn vị VND, số nguyên."
+                    },
+                    "discountAmount": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 0,
+                      "maximum": 2147483647,
+                      "example": 0,
+                      "description": "Đơn vị VND, số nguyên."
+                    },
+                    "totalAmount": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 0,
+                      "maximum": 2147483647,
+                      "example": 29000,
+                      "description": "Đơn vị VND, số nguyên."
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2026-11-30T00:00:00.000Z"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2026-11-30T00:00:00.000Z"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                          },
+                          "productId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                          },
+                          "productName": {
+                            "type": "string",
+                            "example": "Cà phê sữa đá"
+                          },
+                          "size": {
+                            "type": "string",
+                            "enum": [
+                              "S",
+                              "M",
+                              "L"
+                            ],
+                            "example": "S"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 20,
+                            "example": 1
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 200,
+                            "nullable": true
+                          },
+                          "unitPrice": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "example": 29000,
+                            "description": "Đơn vị VND, số nguyên."
+                          },
+                          "lineTotal": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "example": 29000,
+                            "description": "Đơn vị VND, số nguyên."
+                          },
+                          "toppings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "toppingId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640",
+                                  "nullable": true
+                                },
+                                "toppingName": {
+                                  "type": "string"
+                                },
+                                "price": {
+                                  "type": "integer",
+                                  "format": "int32",
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "example": 29000,
+                                  "description": "Đơn vị VND, số nguyên."
+                                }
+                              },
+                              "required": [
+                                "toppingId",
+                                "toppingName",
+                                "price"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "productId",
+                          "productName",
+                          "size",
+                          "quantity",
+                          "note",
+                          "unitPrice",
+                          "lineTotal",
+                          "toppings"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "payments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                          },
+                          "method": {
+                            "type": "string",
+                            "enum": [
+                              "WALLET",
+                              "CARD"
+                            ],
+                            "example": "WALLET"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "SUCCESS",
+                              "FAILED"
+                            ],
+                            "example": "SUCCESS"
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "example": 29000,
+                            "description": "Đơn vị VND, số nguyên."
+                          },
+                          "failureReason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "example": "2026-11-30T00:00:00.000Z"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "method",
+                          "status",
+                          "amount",
+                          "failureReason",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "subtotal",
+                    "discountAmount",
+                    "totalAmount",
+                    "createdAt",
+                    "expiresAt",
+                    "items",
+                    "payments"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ. (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        400
+                      ],
+                      "example": 400
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Bad Request"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Dữ liệu không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token thiếu hoặc không hợp lệ. (UNAUTHORIZED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ],
+                      "example": 401
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token thiếu hoặc không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "UNAUTHORIZED"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện thao tác. (FORBIDDEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        403
+                      ],
+                      "example": 403
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không có quyền thực hiện thao tác."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy đơn hàng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        404
+                      ],
+                      "example": 404
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Not Found"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không tìm thấy đơn hàng."
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Chi tiết và trạng thái đơn (FR-08/09)",
+        "description": "CUSTOMER; đơn không tồn tại hoặc của người khác đều trả 404 chung, chưa có mã ORDER_NOT_FOUND."
+      }
+    },
+    "/payments": {
+      "post": {
+        "operationId": "PaymentsController_pay",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Khóa riêng theo user; dùng lại khi retry cùng nội dung.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "example": "payment-attempt-001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thanh toán thành công hoặc replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "paymentId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                    },
+                    "orderId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "SUCCESS"
+                      ],
+                      "example": "SUCCESS"
+                    },
+                    "orderStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PAID"
+                      ],
+                      "example": "PAID"
+                    }
+                  },
+                  "required": [
+                    "paymentId",
+                    "orderId",
+                    "status",
+                    "orderStatus"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ. (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        400
+                      ],
+                      "example": 400
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Bad Request"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Dữ liệu không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token thiếu hoặc không hợp lệ. (UNAUTHORIZED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ],
+                      "example": 401
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token thiếu hoặc không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "UNAUTHORIZED"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Thanh toán mô phỏng thất bại. (PAYMENT_DECLINED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        402
+                      ],
+                      "example": 402
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Payment Required"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Thanh toán mô phỏng thất bại."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "PAYMENT_DECLINED"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện thao tác. (FORBIDDEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        403
+                      ],
+                      "example": 403
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không có quyền thực hiện thao tác."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy đơn hàng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        404
+                      ],
+                      "example": 404
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Not Found"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không tìm thấy đơn hàng."
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Đơn hàng không thể thanh toán. (ORDER_NOT_PAYABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        409
+                      ],
+                      "example": 409
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Conflict"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Đơn hàng không thể thanh toán."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "ORDER_NOT_PAYABLE"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Khóa idempotency đã được dùng với nội dung khác. (IDEMPOTENCY_KEY_REUSED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        422
+                      ],
+                      "example": 422
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unprocessable Entity"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Khóa idempotency đã được dùng với nội dung khác."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "IDEMPOTENCY_KEY_REUSED"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thanh toán mô phỏng (FR-07)",
+        "description": "CUSTOMER; không thu tiền thật. Cùng user/key/nội dung trả lại response cũ (kể cả 402). Khi bật simulate, bỏ trường và gửi SUCCESS là hai hash khác nhau; khi tắt, trường bị bỏ qua kể cả giá trị không hợp lệ. Khuyến nghị bỏ simulate khi dùng bình thường.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orderId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "WALLET",
+                      "CARD"
+                    ],
+                    "example": "WALLET"
+                  },
+                  "simulate": {
+                    "type": "string",
+                    "enum": [
+                      "SUCCESS",
+                      "FAILED"
+                    ],
+                    "example": "SUCCESS",
+                    "description": "Chỉ có tác dụng khi PAYMENT_ALLOW_SIMULATE=true."
+                  }
+                },
+                "required": [
+                  "orderId",
+                  "method"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/orders": {
+      "get": {
+        "operationId": "StaffOrdersController_findQueue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Hàng đợi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "PAID",
+                          "PREPARING",
+                          "READY"
+                        ],
+                        "example": "PAID"
+                      },
+                      "subtotal": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0,
+                        "maximum": 2147483647,
+                        "example": 29000,
+                        "description": "Đơn vị VND, số nguyên."
+                      },
+                      "discountAmount": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0,
+                        "maximum": 2147483647,
+                        "example": 0,
+                        "description": "Đơn vị VND, số nguyên."
+                      },
+                      "totalAmount": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0,
+                        "maximum": 2147483647,
+                        "example": 29000,
+                        "description": "Đơn vị VND, số nguyên."
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-30T00:00:00.000Z"
+                      },
+                      "expiresAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-30T00:00:00.000Z"
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                            },
+                            "productId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                            },
+                            "productName": {
+                              "type": "string",
+                              "example": "Cà phê sữa đá"
+                            },
+                            "size": {
+                              "type": "string",
+                              "enum": [
+                                "S",
+                                "M",
+                                "L"
+                              ],
+                              "example": "S"
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 20,
+                              "example": 1
+                            },
+                            "note": {
+                              "type": "string",
+                              "maxLength": 200,
+                              "nullable": true
+                            },
+                            "unitPrice": {
+                              "type": "integer",
+                              "format": "int32",
+                              "minimum": 0,
+                              "maximum": 2147483647,
+                              "example": 29000,
+                              "description": "Đơn vị VND, số nguyên."
+                            },
+                            "lineTotal": {
+                              "type": "integer",
+                              "format": "int32",
+                              "minimum": 0,
+                              "maximum": 2147483647,
+                              "example": 29000,
+                              "description": "Đơn vị VND, số nguyên."
+                            },
+                            "toppings": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "toppingId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640",
+                                    "nullable": true
+                                  },
+                                  "toppingName": {
+                                    "type": "string"
+                                  },
+                                  "price": {
+                                    "type": "integer",
+                                    "format": "int32",
+                                    "minimum": 0,
+                                    "maximum": 2147483647,
+                                    "example": 29000,
+                                    "description": "Đơn vị VND, số nguyên."
+                                  }
+                                },
+                                "required": [
+                                  "toppingId",
+                                  "toppingName",
+                                  "price"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "productId",
+                            "productName",
+                            "size",
+                            "quantity",
+                            "note",
+                            "unitPrice",
+                            "lineTotal",
+                            "toppings"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "subtotal",
+                      "discountAmount",
+                      "totalAmount",
+                      "createdAt",
+                      "expiresAt",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token thiếu hoặc không hợp lệ. (UNAUTHORIZED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ],
+                      "example": 401
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token thiếu hoặc không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "UNAUTHORIZED"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện thao tác. (FORBIDDEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        403
+                      ],
+                      "example": 403
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không có quyền thực hiện thao tác."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Staff Orders"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hàng đợi xử lý đơn (FR-09)",
+        "description": "STAFF hoặc MANAGER; PAID/PREPARING/READY, cũ nhất trước."
+      }
+    },
+    "/staff/orders/{id}/status": {
+      "patch": {
+        "operationId": "StaffOrdersController_updateStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Đơn đã cập nhật",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PREPARING",
+                        "READY",
+                        "COMPLETED"
+                      ],
+                      "example": "PREPARING"
+                    },
+                    "subtotal": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 0,
+                      "maximum": 2147483647,
+                      "example": 29000,
+                      "description": "Đơn vị VND, số nguyên."
+                    },
+                    "discountAmount": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 0,
+                      "maximum": 2147483647,
+                      "example": 0,
+                      "description": "Đơn vị VND, số nguyên."
+                    },
+                    "totalAmount": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 0,
+                      "maximum": 2147483647,
+                      "example": 29000,
+                      "description": "Đơn vị VND, số nguyên."
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2026-11-30T00:00:00.000Z"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2026-11-30T00:00:00.000Z"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                          },
+                          "productId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640"
+                          },
+                          "productName": {
+                            "type": "string",
+                            "example": "Cà phê sữa đá"
+                          },
+                          "size": {
+                            "type": "string",
+                            "enum": [
+                              "S",
+                              "M",
+                              "L"
+                            ],
+                            "example": "S"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 20,
+                            "example": 1
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 200,
+                            "nullable": true
+                          },
+                          "unitPrice": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "example": 29000,
+                            "description": "Đơn vị VND, số nguyên."
+                          },
+                          "lineTotal": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "example": 29000,
+                            "description": "Đơn vị VND, số nguyên."
+                          },
+                          "toppings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "toppingId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "example": "6b3d8d25-b9a4-4c1f-909c-d9c9162ec640",
+                                  "nullable": true
+                                },
+                                "toppingName": {
+                                  "type": "string"
+                                },
+                                "price": {
+                                  "type": "integer",
+                                  "format": "int32",
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "example": 29000,
+                                  "description": "Đơn vị VND, số nguyên."
+                                }
+                              },
+                              "required": [
+                                "toppingId",
+                                "toppingName",
+                                "price"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "productId",
+                          "productName",
+                          "size",
+                          "quantity",
+                          "note",
+                          "unitPrice",
+                          "lineTotal",
+                          "toppings"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "subtotal",
+                    "discountAmount",
+                    "totalAmount",
+                    "createdAt",
+                    "expiresAt",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ. (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        400
+                      ],
+                      "example": 400
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Bad Request"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Dữ liệu không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token thiếu hoặc không hợp lệ. (UNAUTHORIZED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ],
+                      "example": 401
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token thiếu hoặc không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "UNAUTHORIZED"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện thao tác. (FORBIDDEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        403
+                      ],
+                      "example": 403
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không có quyền thực hiện thao tác."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy đơn hàng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        404
+                      ],
+                      "example": 404
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Not Found"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Không tìm thấy đơn hàng."
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Chuyển trạng thái không hợp lệ. (INVALID_STATUS_TRANSITION)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        409
+                      ],
+                      "example": 409
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Conflict"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Chuyển trạng thái không hợp lệ."
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_STATUS_TRANSITION"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống nội bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        500
+                      ],
+                      "example": 500
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lỗi hệ thống nội bộ"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Staff Orders"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cập nhật trạng thái đơn (FR-09)",
+        "description": "STAFF hoặc MANAGER; chỉ PAID → PREPARING → READY → COMPLETED. Trạng thái chuỗi không hợp lệ, nhảy bước, hủy hoặc tranh chấp cập nhật trả 409; sai kiểu/trường trả 400.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PREPARING",
+                      "READY",
+                      "COMPLETED"
+                    ],
+                    "example": "PREPARING"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "BrewLite API",
+    "description": "API đặt đồ uống — sandbox V2.1, thanh toán mô phỏng.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Health"
+    },
+    {
+      "name": "Products"
+    },
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "Payments"
+    },
+    {
+      "name": "Staff Orders"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {}
+  }
+}

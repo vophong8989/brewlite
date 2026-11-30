@@ -1,6 +1,6 @@
 # Đối chiếu Sequence Diagram UC-01
 
-**Nguồn:** `srs.md` v1.0 và `uc-01-checkout.md` v1.0.
+**Nguồn:** `srs.md` v1.1 và `uc-01-checkout.md` v1.1.
 
 | Nhánh trong sequence | Luồng UC-01 | AC trong SRS |
 |---|---|---|
@@ -32,3 +32,9 @@
 Không đặt tên mới cho mã `code` của HTTP 401/403/404 đơn hoặc 400 thiếu Idempotency-Key vì SRS chưa định danh.
 
 **Dự thảo cập nhật 25/11/2026:** key thanh toán có phạm vi theo user; kiểm tra quyền sở hữu, replay trước xét trạng thái yêu cầu mới, cập nhật PAID có điều kiện để tránh hai SUCCESS. Xem [ADR-007](../architecture/adr/007-order-payment-design.md).
+
+## Đối chiếu transaction V2.3 (30/11/2026)
+
+- Orders: BEGIN Read Committed → gộp lượng, lock Product theo ID → đọc dữ liệu → kiểm tra giá/kho → UPDATE có điều kiện → INSERT Order + snapshot → COMMIT hoặc ROLLBACK. INT-T03/04/05, INT-X02.
+- Payments: BEGIN Read Committed → lock Order đúng chủ → tra key/hash → replay hoặc kiểm tra PENDING → update/insert → COMMIT; 402 commit FAILED; P2002 rollback rồi thử lại một lần. INT-T06..T10, INT-X03/04.
+- 404 đơn không có code riêng, thiếu/sai key 400 VALIDATION_ERROR ở sandbox. Giữ FR-10/11 ngoài luồng hiện thực. Các mã MAIN/ALT/EX ở bảng trên không đổi. Xem [API V2.3](../api-contract-v2.3.md).

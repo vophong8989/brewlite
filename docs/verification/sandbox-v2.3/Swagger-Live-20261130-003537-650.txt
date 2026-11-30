@@ -1,0 +1,22 @@
+PASS | 11 documented operations
+PASS | 6 tags
+PASS | Bearer JWT scheme
+PASS | get /products statuses and JSON schemas
+PASS | get /products/{id} statuses and JSON schemas
+PASS | get /health statuses and JSON schemas
+PASS | post /auth/register statuses and JSON schemas
+PASS | post /auth/login statuses and JSON schemas
+PASS | post /orders statuses and JSON schemas
+PASS | get /orders statuses and JSON schemas
+PASS | get /orders/{id} statuses and JSON schemas
+PASS | post /payments statuses and JSON schemas
+PASS | get /staff/orders statuses and JSON schemas
+PASS | patch /staff/orders/{id}/status statuses and JSON schemas
+PASS | Security and strict request schemas
+PASS | Idempotency-Key header constraint
+PASS | Order limits
+PASS | Health live body
+PASS | Menu live fields
+PASS | Product detail live fields
+PASS | Swagger UI HTTP 200
+RESULT: 21 PASS, 0 FAIL

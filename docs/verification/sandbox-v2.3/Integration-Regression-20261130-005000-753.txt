@@ -1,0 +1,57 @@
+TIMESTAMP: 2026-11-30T00:50:05.6024739+07:00
+
+> @brewlite/api@0.1.0 test
+> jest --runInBand
+
+PASS src/staff-orders/staff-orders.http.spec.ts
+[Nest] 27368  - 11/30/2026, 12:50:10 AM   ERROR [Testing] Health Check has failed! {"db":{"status":"down"}}
+[Nest] 27368  - 11/30/2026, 12:50:12 AM   ERROR [Testing] Health Check has failed! {"db":{"status":"down"}}
+PASS src/health/health.http.spec.ts
+[Nest] 27368  - 11/30/2026, 12:50:13 AM   ERROR [GlobalExceptionFilter] Object:
+{
+  "event": "Unexpected internal error",
+  "errorType": "Error",
+  "stackFrames": [
+    "auth.http.spec.ts:253:7",
+    "utils.js:298:28",
+    "utils.js:231:10",
+    "run.js:316:40",
+    "run.js:252:3",
+    "run.js:126:9",
+    "run.js:121:9",
+    "run.js:71:3",
+    "jestAdapterInit.js:122:21",
+    "jestAdapter.js:79:19"
+  ]
+}
+
+PASS src/auth/auth.http.spec.ts
+PASS src/auth/auth.service.spec.ts
+PASS src/payments/payments.http.spec.ts
+PASS src/openapi/brewlite-openapi.spec.ts
+PASS src/orders/orders.http.spec.ts
+PASS src/products/products.http.spec.ts
+PASS src/products/products.service.spec.ts
+PASS src/auth/jwt.strategy.spec.ts
+PASS src/orders/orders.service.spec.ts
+PASS src/payments/payments.service.spec.ts
+PASS src/staff-orders/staff-orders.service.spec.ts
+PASS src/common/filters/http-exception.filter.spec.ts
+PASS src/domain/order-status.spec.ts
+PASS src/orders/dto/create-order.dto.spec.ts
+PASS src/domain/validation.spec.ts
+PASS src/payments/dto/create-payment.dto.spec.ts
+PASS src/domain/pricing.spec.ts
+PASS src/staff-orders/dto/update-order-status.dto.spec.ts
+PASS src/domain/idempotency.spec.ts
+PASS src/auth/jwt-config.spec.ts
+PASS src/domain/expiry.spec.ts
+PASS src/domain/constants.spec.ts
+PASS src/domain/errors.spec.ts
+
+Test Suites: 25 passed, 25 total
+Tests:       276 passed, 276 total
+Snapshots:   0 total
+Time:        12.995 s, estimated 13 s
+Ran all test suites.
+EXIT CODE: 0

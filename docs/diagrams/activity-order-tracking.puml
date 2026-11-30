@@ -1,0 +1,38 @@
+@startuml
+title BrewLite — Theo dõi đơn của Customer (thiết kế FR-09)
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam activityBackgroundColor #E8F3FF
+|Customer|
+start
+:Mở màn hình theo dõi đơn;
+|Next.js UI|
+repeat
+  :GET /orders/:id với JWT;
+  |NestJS API|
+  :Kiểm tra quyền sở hữu; trả trạng thái;
+  |Next.js UI|
+  if (HTTP 200?) then (Có)
+    :Cập nhật trạng thái;
+    if (READY?) then (Có)
+      :Thông báo món sẵn sàng;
+    endif
+    if (COMPLETED/CANCELLED?) then (Có)
+      :Dừng polling;
+      stop
+    endif
+  else (Lỗi)
+    :Hiển thị lỗi, không suy diễn trạng thái;
+    if (401/403/404?) then (Có)
+      :Dừng polling;
+      stop
+    endif
+  endif
+  if (Khách rời màn hình?) then (Có)
+    :Dừng polling;
+    stop
+  endif
+  :Chờ 5 giây;
+repeat while (Màn hình còn mở?) is (Có) not (Không)
+stop
+@enduml

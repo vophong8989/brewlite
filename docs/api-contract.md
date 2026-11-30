@@ -2,9 +2,11 @@
 
 **Phiên bản:** 1.1 – dự thảo cập nhật Sprint 2
 **Ngày soạn:** 20/11/2026  
-**Trạng thái:** BẢN ĐỀ XUẤT 25/11/2026, cần hai thành viên duyệt; không chứng minh code/test đã chạy.
+**Trạng thái:** Thiết kế v1.1 cần hai thành viên duyệt. Phụ lục đối chiếu 30/11/2026 ghi nhận API sandbox V2.3 đã chạy local; chưa tích hợp lên main.
 **Nguồn đối chiếu:** `docs/requirements/srs.md` (mục 3, 4, 6), `docs/requirements/uc-01-checkout.md`, `docs/diagrams/class-domain.puml`, `docs/architecture/architecture.md`, `BrewLite-Ke-hoach-nhom-v3` (mục 7).  
 **Phân biệt:** Các cổng local, category slug, nội dung seed, timeout 75 giây và quy ước mã test dưới đây là **đề xuất phối hợp Sprint 1**, không phải hành vi được SRS đặt tên cụ thể.
+
+**Đối chiếu triển khai:** [API V2.3](api-contract-v2.3.md) và [OpenAPI JSON](verification/sandbox-v2.3/OpenAPI.json) là nguồn mô tả hành vi đã kiểm tra local; các đề xuất bên dưới vẫn cần nhóm duyệt. Xem [minh chứng và cách chạy test](verification/sandbox-v2.3/README.md).
 
 ## 1. Quy ước chung
 
@@ -138,13 +140,13 @@ Văn bản `error` và `message` trên là **ví dụ trình bày**, không ph�
 { "status": "ok", "db": "up" }
 ```
 
-**Khi mất kết nối PostgreSQL**, `HTTP 503`. **Đề xuất thống nhất Sprint 1** (cần Phong và bạn duyệt trước khi coi là hợp đồng đã chốt):
+**Khi mất kết nối PostgreSQL**, `HTTP 503`. Body dưới đây đã kiểm chứng trên sandbox (INT-T12); cần nhóm duyệt cho tích hợp chính thức:
 
 ```json
 { "status": "error", "db": "down" }
 ```
 
-Đây là cấu trúc health check riêng, không hiển thị DSN, user/password hoặc connection string. Bài `API-T06` kiểm tra cả HTTP 503 lẫn body này **sau khi nhóm duyệt**. Nếu nhóm chọn format lỗi chung thay vì health body riêng, cần cập nhật thống nhất hợp đồng và test trước khi triển khai.
+Đây là cấu trúc health check riêng, không hiển thị DSN, user/password hoặc connection string. Bài `API-T06` kiểm tra HTTP 503 và body này ở sandbox; INT-T12 kiểm tra sự cố PostgreSQL thật và phục hồi. Nếu nhóm chọn format lỗi chung thay vì health body riêng, cần cập nhật thống nhất hợp đồng và test trước khi triển khai.
 
 ## 4. Quy tắc xuyên suốt cho Sprint 2
 
@@ -230,7 +232,7 @@ Slug chỉ dùng làm dữ liệu trao đổi; UI hiển thị tiếng Việt. C
 3. Sử dụng `AbortController` để kết thúc yêu cầu sau khoảng **75 giây** theo đề xuất Sprint 1. Đây là timeout **UI**, không phải cam kết thời gian Render khởi động. Lỗi timeout/mạng có thể không có HTTP response nên không được tự gán mã HTTP.
 4. Nếu HTTP 200 và `[]`: hiển thị **“Hiện chưa có đồ uống”**; nếu có mảng sản phẩm: hiển thị thẻ với giá theo `vi-VN` và nhãn **“Hết hàng”** khi `available=false`.
 5. Nếu HTTP lỗi hoặc dữ liệu không hợp lệ: hiển thị error state có nút **“Thử lại”**, không hiển thị dữ liệu cũ như thể kết quả mới hợp lệ. Dừng timer khi unmount/hủy yêu cầu.
-6. Màn hình `/menu` hoạt động tốt ở **375 px**, không tràn ngang; `/` chuyển hướng `/menu`; PWA có manifest hợp lệ (NFR-04-AC4).
+6. Màn hình `/menu` hoạt động tốt ở **375 px**, không tràn ngang; `/` và `/menu` cùng hiển thị màn hình Menu ở Sprint 1; PWA có manifest, cần kiểm chứng khả năng cài đặt trên trình duyệt hỗ trợ (NFR-04-AC4).
 
 ## 8. Truy vết test dự kiến
 
@@ -311,3 +313,10 @@ Bổ sung kiểm thử: giá VND theo `vi-VN`, ảnh fallback, `imageUrl=null`, 
 - Chốt `ORDER_NOT_FOUND` (404 đề xuất, dùng chung với đơn người khác), `VALIDATION_ERROR` cho thiếu key (400 đề xuất), `INTERNAL_SERVER_ERROR` (500 đề xuất nếu mọi lỗi cần code). Các mã mới chưa thống nhất không thêm vào bảng ánh xạ code hiện tại.
 - Thống nhất `simulate` trong requestHash khi cờ mô phỏng tắt, giới hạn độ dài/định dạng Idempotency-Key, DTO chi tiết order/payment trước hiện thực các module.
 - Body 503 riêng của health, chính sách timeout kiểm tra DB và cách tách migration/start khi DB down cần nhóm duyệt; không khẳng định đang triển khai.
+
+## 11. Bổ sung thực thi sandbox V2.3 (30/11/2026)
+
+- 11 endpoint thực tế được mô tả tại [API V2.3](api-contract-v2.3.md); giữ nguyên schema request/response hiện hành khi frontend tích hợp. Các endpoint mở rộng trong mục 2 chỉ là mục tiêu.
+- Orders khóa Product theo ID trước đọc tồn kho, dùng Read Committed; Payments khóa Order đúng chủ trước tra key. Xem [ADR-007 bổ sung](architecture/adr/007-sandbox-v2.3-addendum.md).
+- 404 đơn không có code riêng; thiếu/sai key trả 400 VALIDATION_ERROR; 500 không có code. Giới hạn key `[A-Za-z0-9._:-]{1,128}`, 100 dòng/20 topping mỗi dòng. Khi tắt simulate, bỏ trường khỏi hash và mặc định SUCCESS; khi bật, bỏ trường khác explicit SUCCESS. Không tự thay đổi hợp đồng hoặc hash sau khi deploy.
+- Mục 8 giữ các mã API/UI đã có; bổ sung mã INT-T01..12 và INT-X01..04 theo [kế hoạch thực thi](verification/sandbox-v2.3/integration-test-plan.md). Các quyết định tại mục 10 cần nhóm chốt, nhưng không còn là hành vi chưa biết của sandbox.

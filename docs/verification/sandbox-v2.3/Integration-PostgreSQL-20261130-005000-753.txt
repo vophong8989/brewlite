@@ -1,0 +1,87 @@
+TIMESTAMP: 2026-11-30T00:50:19.7126665+07:00
+
+> @brewlite/api@0.1.0 test:integration
+> node test/integration/run.cjs --local
+
+afc59d4ef26f6701791b55ec08bc2026e1da1f8b0a04d70c64fb9058da3a87ab
+Integration target: brewlite_integration (dedicated Docker 55433)
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "brewlite_integration", schema "public" at "127.0.0.1:55433"
+
+3 migrations found in prisma/migrations
+
+Applying migration `20261123000000_init`
+Applying migration `20261125090000_orders_sandbox_subtotal`
+Applying migration `20261125100000_payments_sandbox_idempotency`
+
+The following migration(s) have been applied:
+
+migrations/
+  ΓööΓöÇ 20261123000000_init/
+    ΓööΓöÇ migration.sql
+  ΓööΓöÇ 20261125090000_orders_sandbox_subtotal/
+    ΓööΓöÇ migration.sql
+  ΓööΓöÇ 20261125100000_payments_sandbox_idempotency/
+    ΓööΓöÇ migration.sql
+
+All migrations have been successfully applied.
+  console.log
+    Real AppModule + seeded STAFF/MANAGER ready
+
+      at Object.<anonymous> (test/integration/brewlite.integration.cjs:104:11)
+
+  console.log
+    INT-T05 enough: 10 created, 0 conflicts, stock=0
+
+      at Object.<anonymous> (test/integration/brewlite.integration.cjs:223:13)
+
+  console.log
+    INT-T05 limited: 4 created, 6 conflicts, stock=0
+
+      at Object.<anonymous> (test/integration/brewlite.integration.cjs:223:13)
+
+  console.log
+    INT-T05 reversed: 10 created, 0 conflicts, stock=0
+
+      at Object.<anonymous> (test/integration/brewlite.integration.cjs:223:13)
+
+  console.log
+    INT-T05 aggregate: 2 created, 8 conflicts, stock=0
+
+      at Object.<anonymous> (test/integration/brewlite.integration.cjs:223:13)
+
+  console.log
+    INT-T12: 200 -> 503
+
+      at Object.<anonymous> (test/integration/brewlite.integration.cjs:372:13)
+
+  console.log
+    INT-T12: recovered 200
+
+      at Object.<anonymous> (test/integration/brewlite.integration.cjs:381:11)
+
+PASS test/integration/brewlite.integration.cjs (12.279 s)
+  ΓêÜ INT-X01 FR-01/03: seed catalog, public menu and detail (37 ms)
+  ΓêÜ INT-T01 FR-05-AC1/2: normalized duplicate registration race (197 ms)
+  ΓêÜ INT-T02 FR-05/NFR-02: real JWT expiry, current DB role, deleted account and exact email (531 ms)
+  ΓêÜ INT-T03 FR-06-AC1/5: server price, size/topping, snapshot and stock (209 ms)
+  ΓêÜ INT-T04 FR-06-AC2: multi-line insufficient stock is atomic (160 ms)
+  ΓêÜ INT-T05 FR-06-AC2: 10 concurrent requests, oversell and reversed product order (1856 ms)
+  ΓêÜ INT-X02 FR-06: real service rollback after stock decrement and failed relation connect (29 ms)
+  ΓêÜ INT-T06 FR-07-AC1: SUCCESS persists once, stock is not charged twice (176 ms)
+  ΓêÜ INT-T07 FR-07-AC2/3: FAILED persists, exact replay and new-key SUCCESS (181 ms)
+  ΓêÜ INT-T08 FR-07-AC3: idempotency scope is user plus key (338 ms)
+  ΓêÜ INT-T09 FR-07-AC1/3/4: same-order concurrent same key and different keys (194 ms)
+  ΓêÜ INT-X03 FR-07: concurrent same user/key on two different orders (243 ms)
+  ΓêÜ INT-T10 FR-07/08: required key, ownership and history sorting (359 ms)
+  ΓêÜ INT-T11 FR-09: staff queue, RBAC, adjacent state transitions and race (286 ms)
+  ΓêÜ INT-X04 FR-07: disabled simulation ignores FAILED and replays once (189 ms)
+  ΓêÜ INT-T12 NFR-03: real database down and recovery, health 200/503/200 (5143 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       16 passed, 16 total
+Snapshots:   0 total
+Time:        12.33 s
+Ran all test suites.
+INTEGRATION COMPLETE
+EXIT CODE: 0

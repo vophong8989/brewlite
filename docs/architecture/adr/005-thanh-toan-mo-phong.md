@@ -17,3 +17,7 @@ Payment Gateway thật: ngoài phạm vi và tăng chi phí/phụ thuộc. Micro
 
 ## Liên quan
 FR-07, NFR-02; SCP-OUT-01; ARCH-PAY, ARCH-API.
+
+## Đối chiếu sandbox V2.3
+
+[Phụ lục ADR-007](007-sandbox-v2.3-addendum.md) ghi chính xác hash khi bật/tắt simulate, khóa Order và P2002 retry. INT-T06..T10, INT-X03/04 đã đạt local. Không thay đổi quyết định mô phỏng nội bộ hoặc phạm vi thanh toán thật.

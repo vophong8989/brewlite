@@ -1,6 +1,6 @@
 # BrewLite – Task 2.3: Class Domain – Đối chiếu và quyết định thiết kế
 
-**Nguồn đối chiếu:** `srs.md` v1.0, `uc-01-checkout.md` v1.0, `sequence-checkout.puml`. Sơ đồ activity được tham chiếu theo phạm vi FR-01 đến FR-09 đã mô tả; không dùng nó làm nguồn cho các thuộc tính chưa được SRS xác nhận.
+**Nguồn đối chiếu:** `srs.md` v1.1, `uc-01-checkout.md` v1.1, `sequence-checkout.puml`. Sơ đồ activity được tham chiếu theo phạm vi FR-01 đến FR-09 đã mô tả; không dùng nó làm nguồn cho các thuộc tính chưa được SRS xác nhận.
 
 ## 1. Ma trận truy vết
 
@@ -9,7 +9,7 @@
 | User, Role | FR-05-AC1..AC4; NFR-02-AC1, AC2, AC4 | Sequence: JWT/role trước POST /orders và POST /payments; activity: UC-09 | Must |
 | Product | FR-01-AC1; FR-03-AC1; FR-06-AC1, AC2, AC5; FR-13-AC3 | Sequence: đọc sản phẩm, tồn kho, trừ kho trong transaction; activity: menu, hết hàng | Must; thuộc tính available phục vụ FR-13 Could |
 | ProductSize, Size | FR-03-AC1, AC3; FR-06-AC5 | Sequence: size S/M/L và tính lại đơn giá; activity: chọn size | Must |
-| Topping, quan hệ Product–Topping | FR-03-AC1; FR-06-AC5 | Sequence: đọc topping và giá theo sản phẩm; activity: chọn topping | Must |
+| Topping, ProductTopping | FR-03-AC1; FR-06-AC5 | Sequence: đọc topping và giá theo sản phẩm; activity: chọn topping | Must |
 | Order, OrderStatus | FR-06-AC1, AC2; FR-07-AC1, AC2, AC4; FR-08-AC1; FR-09-AC4; FR-10-AC1 | Sequence: Order PENDING → PAID, lỗi rollback; activity: trạng thái đến COMPLETED | Must; CANCELLED chỉ khi FR-10 Should |
 | OrderItem | FR-04-AC4; FR-06-AC1, AC5 | Sequence: INSERT OrderItem và tính lineTotal; activity: đặt đơn | Must |
 | OrderItemTopping | FR-03-AC1; FR-06-AC5 | Sequence: lựa chọn topping trong OrderItem | Lớp hỗ trợ Must |
@@ -20,7 +20,7 @@
 ## 2. Quyết định thiết kế
 
 1. **UUID, VND, UTC:** mọi `id` là UUID; giá và tổng tiền dùng `Int` VND không âm, tối đa 2.147.483.647; `DateTime` lưu UTC và serialize ISO 8601 (SRS 6.1).
-2. **ProductSize và Product–Topping:** mỗi Product có các mức size S/M/L với `extraPrice`; `Topping` lưu giá topping. Quan hệ nhiều-nhiều `Product "0..*" -- "0..*" Topping` mô tả các topping được phép chọn theo sản phẩm để phục vụ FR-03-AC1. Đây là quyết định thiết kế cho việc truy xuất chi tiết sản phẩm, không phải tồn kho riêng. Nhóm cần thống nhất quan hệ này trước migration.
+2. **ProductSize và Product–Topping:** mỗi Product có các mức size S/M/L với `extraPrice`; `Topping` lưu giá topping. Quan hệ nhiều-nhiều qua lớp ProductTopping (PK kép) mô tả các topping được phép chọn theo sản phẩm để phục vụ FR-03-AC1. Đây là quyết định thiết kế cho việc truy xuất chi tiết sản phẩm, không phải tồn kho riêng. Nhóm cần thống nhất quan hệ này trước migration.
 3. **OrderItem giữ snapshot `productName`, `unitPrice`, `lineTotal`:** bảo toàn tên sản phẩm và giá giao dịch dù `Product.basePrice`, `ProductSize.extraPrice` hay `Topping.price` đổi về sau. `OrderItemTopping` giữ `toppingName`, `price`; lớp hỗ trợ này là **quyết định thiết kế suy ra từ yêu cầu tính giá và lưu lịch sử**, không phải tên bảng được SRS quy định.
 4. **Không vẽ Cart:** FR-04 quy định giỏ chỉ ở client, không đồng bộ server; class diagram này là domain backend. Không thêm Cart/CartItem vào mô hình persistence.
 5. **Payment nhiều lần trên một Order:** FAILED vẫn lưu Payment, Order vẫn PENDING và lần thử mới có key mới. unique `(userId, idempotencyKey)`; userId từ JWT và khớp Order.userId; `requestHash` để phát hiện cùng key khác body; `responseStatus` và `responseBody` là **thuộc tính kỹ thuật đề xuất** để phát lại đúng HTTP/body, kể cả 402 (SRS 6.5; UC-01 ALT-02/03). Chúng không phải tên cột bắt buộc do SRS chỉ định.
@@ -47,3 +47,9 @@
 - Các index dự kiến: Order(userId, createdAt), Order(status, createdAt), Order(status, expiresAt), OrderItem(orderId), Payment(orderId). Đây là sơ đồ domain, không vẽ mọi FK/index vật lý.
 - Promotion/LoyaltyTransaction vẫn là mô hình mở rộng, không yêu cầu tạo bảng ở Sprint 1.
 - Đối chiếu V2 và ADR-007; cần xác nhận lại schema mới của Phong. Không tuyên bố migration đã cập nhật.
+
+## 5. Đối chiếu schema thực tế sandbox V2.3
+
+- ProductTopping đã có trong Prisma schema; hai FK là khóa kép. ProductSize unique theo productId/size, Product có thể có 0..* ProductSize ở schema; domain cần size hợp lệ để đặt.
+- UUID là kiểu logic, lưu String/TEXT. Payment.userId/orderId và các FK khác biểu diễn bằng liên kết, ngoại trừ PK kép ProductTopping. Đơn có ít nhất một item theo domain, DB không tự enforce số dòng tối thiểu. FK Topping tùy chọn SetNull, Payment->Order Restrict; Payment success/order do logic service, chưa có partial unique index. Promotion/Loyalty chỉ là mô hình mở rộng.
+- Đối chiếu schema V2.3 local, không khẳng định schema chính thức của Phong đã merge. Xem [ADR bổ sung](../architecture/adr/007-sandbox-v2.3-addendum.md).
