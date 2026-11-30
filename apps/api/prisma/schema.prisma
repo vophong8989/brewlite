@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  STAFF
+  MANAGER
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  SUCCESS
+  FAILED
+}
+
+enum PaymentMethod {
+  WALLET
+  CARD
+}
+
+enum Size {
+  S
+  M
+  L
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders Order[]
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  basePrice   Int
+  imageUrl    String?
+  category    String
+  stock       Int      @default(0)
+  available   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sizes           ProductSize[]
+  productToppings ProductTopping[]
+  orderItems      OrderItem[]
+}
+
+model ProductSize {
+  id         String @id @default(uuid())
+  productId  String
+  size       Size
+  extraPrice Int
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, size])
+}
+
+model Topping {
+  id        String  @id @default(uuid())
+  name      String
+  price     Int
+  available Boolean @default(true)
+
+  productToppings   ProductTopping[]
+  orderItemToppings OrderItemTopping[]
+}
+
+model ProductTopping {
+  productId String
+  toppingId String
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  topping Topping @relation(fields: [toppingId], references: [id], onDelete: Cascade)
+
+  @@id([productId, toppingId])
+}
+
+model Order {
+  id             String      @id @default(uuid())
+  userId         String
+  status         OrderStatus @default(PENDING)
+  discountAmount Int         @default(0)
+  totalAmount    Int
+  note           String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  expiresAt      DateTime
+
+  user     User        @relation(fields: [userId], references: [id])
+  items    OrderItem[]
+  payments Payment[]
+}
+
+model OrderItem {
+  id          String  @id @default(uuid())
+  orderId     String
+  productId   String
+  productName String
+  size        Size
+  quantity    Int
+  note        String?
+  unitPrice   Int
+  lineTotal   Int
+
+  order    Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product  Product            @relation(fields: [productId], references: [id])
+  toppings OrderItemTopping[]
+}
+
+model OrderItemTopping {
+  id          String  @id @default(uuid())
+  orderItemId String
+  toppingId   String?
+  toppingName String
+  price       Int
+
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  topping   Topping?  @relation(fields: [toppingId], references: [id], onDelete: SetNull)
+}
+
+model Payment {
+  id             String        @id @default(uuid())
+  orderId        String
+  method         PaymentMethod
+  status         PaymentStatus
+  amount         Int
+  idempotencyKey String        @unique
+  requestHash    String
+  responseStatus Int
+  responseBody   Json
+  failureReason  String?
+  createdAt      DateTime      @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
