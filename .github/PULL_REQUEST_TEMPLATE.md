@@ -23,5 +23,5 @@
 - [ ] Đã cập nhật `docs/traceability-matrix.md` cho các mã yêu cầu liên quan.
 - [ ] Đã cập nhật tài liệu liên quan nếu có thay đổi hành vi.
 - [ ] Đã ghi rõ lý do thay đổi nếu sửa yêu cầu, sơ đồ hoặc kiến trúc.
-- [ ] Không chứa secret, mật khẩu hoặc token thật; không có chữ `TODO` trong tài liệu.
+- [ ] Không chứa secret, mật khẩu hoặc token thật; không còn ghi chú dở dang trong tài liệu.
 - [ ] Đã được thành viên còn lại review chéo (Approve).
