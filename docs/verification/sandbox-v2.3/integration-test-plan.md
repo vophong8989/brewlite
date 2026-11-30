@@ -34,7 +34,7 @@ Release notes: tag/commit thực, chức năng thực chạy, thay đổi thiế
 
 Sprint Review/Retrospective: goal, backlog/PR đã merge, demo và bằng chứng test thật, phần chưa hoàn thành, vấn đề phối hợp và cách cải thiện, phân công thực tế (nhất là Sequence/Class). Không bịa ngày merge hay kết quả.
 
-Assignment conformance (làm chung): Task 1..5 -> link file, PR, tag, test/CI/deploy evidence, trạng thái đạt/chưa đạt. Rà lại từng AC Must, link tương đối, mỗi PUML có SVG, không còn TODO, không đánh dấu TBD là đạt. Cả hai clone sạch và chạy theo README.
+Assignment conformance (làm chung): Task 1..5 -> link file, PR, tag, test/CI/deploy evidence, trạng thái đạt/chưa đạt. Rà lại từng AC Must, link tương đối, mỗi PUML có SVG, không còn nội dung chưa hoàn thiện, không đánh dấu TBD là đạt. Cả hai clone sạch và chạy theo README.
 
 
 ## Đối chiếu thực thi V2.3 — 30/11/2026
