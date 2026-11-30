@@ -87,7 +87,7 @@ brewlite/
 ## 6. Đóng gói (Build)
 
 - **Build Frontend (`apps/web`) & Backend (`apps/api`):** Sẽ bổ sung ở Sprint 1 (tuần 3).
-- **Build Docker Image cho API:** Sẽ bổ sung ở Sprint 2 (tuần 5).
+- **Build Docker Image cho API:** Sprint 1 (tuần 3), kiểm tra trong CI khi `apps/api` có `Dockerfile`.
 
 ---
 
@@ -106,10 +106,10 @@ brewlite/
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Quy ước nhánh, commit, quy trình PR và Definition of Done (DoD) | Có trong PR khởi tạo repo |
 | [docs/backlog.md](docs/backlog.md) | Danh sách công việc (Product & Sprint Backlog) cho Sprint 1 và Sprint 2 | Có trong PR khởi tạo repo |
 | [docs/traceability-matrix.md](docs/traceability-matrix.md) | Ma trận truy vết yêu cầu (`FR`/`NFR`) – thiết kế – code – kiểm thử | Có trong PR khởi tạo repo |
-| [docs/requirements/srs.md](docs/requirements/srs.md) | Đặc tả yêu cầu phần mềm (SRS) chức năng và phi chức năng | Sẽ được thêm bằng PR sau |
-| [docs/requirements/user-stories.md](docs/requirements/user-stories.md) | Danh sách User Stories (`US-01..US-18`) và tiêu chí chấp nhận | Sẽ được thêm bằng PR sau |
-| [docs/requirements/uc-01-checkout.md](docs/requirements/uc-01-checkout.md) | Đặc tả chi tiết use-case trọng tâm Đặt và thanh toán đơn hàng (`UC-01`) | Sẽ được thêm bằng PR sau |
-| [docs/architecture/architecture.md](docs/architecture/architecture.md) | Mô tả kiến trúc hệ thống và các quyết định kiến trúc | Sẽ được thêm bằng PR sau |
-| [docs/api-contract.md](docs/api-contract.md) | Đặc tả hợp đồng giao tiếp API (endpoints, request/response, mã lỗi) | Sẽ được thêm bằng PR sau |
+| [docs/requirements/srs.md](docs/requirements/srs.md) | Đặc tả yêu cầu phần mềm (SRS) chức năng và phi chức năng | Có trong repo |
+| [docs/requirements/user-stories.md](docs/requirements/user-stories.md) | Danh sách User Stories (`US-01..US-18`) và tiêu chí chấp nhận | Có trong repo |
+| [docs/requirements/uc-01-checkout.md](docs/requirements/uc-01-checkout.md) | Đặc tả chi tiết use-case trọng tâm Đặt và thanh toán đơn hàng (`UC-01`) | Có trong repo |
+| [docs/architecture/architecture.md](docs/architecture/architecture.md) | Mô tả kiến trúc hệ thống và các quyết định kiến trúc | Có trong repo |
+| [docs/api-contract.md](docs/api-contract.md) | Đặc tả hợp đồng giao tiếp API (endpoints, request/response, mã lỗi) | Có trong repo |
 
 Cột "Trạng thái" được cập nhật khi PR tương ứng merge vào `main`, và liên kết tới tệp chưa có sẽ hoạt động sau khi tệp được thêm.
