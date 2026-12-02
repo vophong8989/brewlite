@@ -21,7 +21,7 @@ Xem menu → Chọn tùy chọn (Size/Topping) → Giỏ hàng → Đặt đơn 
 ## 2. Công nghệ sử dụng (Tech Stack)
 
 - **Frontend:** Next.js (App Router, TypeScript, mobile-first/PWA; manifest qua `src/app/manifest.ts`, chưa triển khai Service Worker)
-- **Backend:** NestJS (TypeScript, Prisma ORM, JWT + Passport, strict request parser (sandbox), `class-validator`, `@nestjs/terminus`, `@nestjs/swagger`)
+- **Backend:** NestJS (TypeScript, Prisma ORM, JWT + Passport, strict request parser, `class-validator`, `@nestjs/terminus`, `@nestjs/swagger`)
 - **Database:** PostgreSQL
 - **Container & CI/CD:** Docker, Docker Compose, GitHub Actions, GHCR, gitleaks
 - **Triển khai (Production):** Vercel (Web) + Render Web Service (API) + Render PostgreSQL
@@ -82,29 +82,47 @@ brewlite/
    npm run dev
    ```
 
-   Mở `http://localhost:3000/menu` hoặc `/`. Cấu hình `NEXT_PUBLIC_API_URL` trong `.env.local` của web trỏ đến API đang chạy (ví dụ `http://localhost:3001`). Nếu API chưa có, menu sẽ hiển thị lỗi kết nối; không phải luồng end-to-end đã hoàn thành. Backend chính thức chưa có trên main tại mốc 29/11/2026; hướng dẫn chạy API sẽ bổ sung khi tích hợp.
+   Mở `http://localhost:3000/menu` hoặc `/`. Cấu hình `NEXT_PUBLIC_API_URL` trong `.env.local` của web trỏ đến API đang chạy (ví dụ `http://localhost:3001`). Nếu API chưa có, menu sẽ hiển thị lỗi kết nối; không phải luồng end-to-end đã hoàn thành. Backend Sprint 1 đã merge PR #16; Sprint 2 nằm trong PR tích hợp V2.7 này.
+
+4. **Chạy API local (Sprint 2):** cần PostgreSQL 16 đang chạy, database local riêng đã tạo, Node 22. Trong `.env` gốc đặt `DATABASE_URL` đúng DB local, `JWT_SECRET` ngẫu nhiên đủ dài, `CORS_ORIGIN=http://localhost:3000`, `PORT=3001`, `NODE_ENV=development`. Đặt mật khẩu seed riêng cho STAFF/MANAGER nếu cần demo; không dùng thông tin production. `PAYMENT_ALLOW_SIMULATE=true` chỉ dùng local/demo.
+
+   Từ gốc repo (PowerShell):
+
+   ```powershell
+   cd apps/api
+   npm.cmd ci
+   npm.cmd run prisma:generate
+   node node_modules/dotenv-cli/cli.js -e ../../.env -- node node_modules/prisma/build/index.js migrate deploy
+   npm.cmd run prisma:seed
+   npm.cmd run start:dev
+   ```
+
+   API: `http://localhost:3001/health`, Swagger: `http://localhost:3001/api-docs`. Không chạy migration/seed trên DB production từ hướng dẫn local. Seed không reset tồn kho hiện có.
 
 ---
 
 ## 5. Kiểm thử (Test)
 
-**Mốc backend local V2.3 (30/11/2026):** 276 regression + 16 Integration Test PostgreSQL thật đạt; 11 endpoint có Swagger. Chưa merge API lên main. [Hướng dẫn, kết quả và giới hạn](docs/verification/sandbox-v2.3/README.md), [API V2.3](docs/api-contract-v2.3.md).
+**Mốc PR Sprint 2 (01/12/2026):** 301 regression + 17 Integration Test PostgreSQL = 318/318 PASS local. [Minh chứng V2.7](docs/verification/integrated-v2.7/README.md), [API V2.7](docs/api-contract-v2.7.md). Kết quả local không thay thế CI hoặc E2E.
 
-- **Frontend component test:** tại `apps/web`, chạy `npm test` (Jest); `npm run lint` để kiểm tra mã nguồn. Backend test trên main: chờ tích hợp.
-- **Integration Test:** đã chạy local trên sandbox, lệnh `npm run test:integration` tại API sau khi tích hợp. CI và E2E (Playwright) chưa nghiệm thu.
+- API: `npm run lint`, `npm test`, `npm run build` tại `apps/api`.
+- Integration: `node test/integration/run.cjs --local` tại `apps/api`, Docker đang chạy. Dùng DB thử nghiệm riêng 55433.
+- Web: `npm test`, `npm run lint` tại `apps/web`.
+- CI hiện kiểm tra lint/test/build, migration/seed và Docker build; chưa gọi integration runner. E2E chưa nghiệm thu.
 
 ---
 
 ## 6. Đóng gói (Build)
 
-- **Build Frontend:** tại `apps/web`, cấu hình `NEXT_PUBLIC_API_URL` rồi chạy `npm run build`. Backend build trên main: chờ tích hợp.
-- **Build Docker Image cho API:** Sẽ bổ sung ở Sprint 2 (tuần 5).
+- Web: `npm run build` tại `apps/web`, cấu hình `NEXT_PUBLIC_API_URL`.
+- API: `npm run build` tại `apps/api`.
+- Docker API: từ gốc repo `docker build -t brewlite-api:local apps/api`. Sprint 1 đã build thành công; V2.7 sau tích hợp chờ CI build image.
 
 ---
 
 ## 7. Triển khai (Deploy), Bảo mật & Hoàn tác (Rollback)
 
-- **Quy tắc khởi động an toàn (dự kiến):** Khi `NODE_ENV=production`, API sẽ từ chối khởi động nếu `JWT_SECRET` hoặc các mật khẩu tài khoản mặc định (`SEED_STAFF_PASSWORD`, `SEED_MANAGER_PASSWORD`) vẫn giữ giá trị mẫu `change-me` hoặc bị bỏ trống. Quy tắc này sẽ được cài đặt cùng khung backend ở Sprint 1 (tuần 3) và chưa có trong mã nguồn hiện tại.
+- **Bảo mật API:** production kiểm tra JWT secret (ít nhất 32 ký tự, không dùng giá trị mẫu), CORS origin cụ thể và tắt tùy chọn mô phỏng kết quả thanh toán. Seed production yêu cầu mật khẩu tài khoản riêng khi chạy seed. Rate limit auth theo socket IP và process; cần kiểm tra proxy khi deploy. Swagger chỉ bật ngoài production. Thanh toán vẫn là mô phỏng, không giao dịch tiền thật.
 - **Triển khai Production (Vercel + Render + GitHub Actions CD):** Sẽ bổ sung ở Sprint 2 (tuần 5). Tài liệu `docs/deployment.md` sẽ được bổ sung khi triển khai.
 - **Quy trình Rollback khi sự cố:** Sẽ bổ sung ở Sprint 2 (tuần 5).
 
@@ -125,6 +143,4 @@ brewlite/
 
 Cột "Trạng thái" được cập nhật khi PR tương ứng merge vào `main`. Tài liệu đã merge không đồng nghĩa quyết định thiết kế đã được cả nhóm phê duyệt hoặc tính năng đã nghiệm thu.
 
-**Giới hạn tại mốc 29/11/2026:** main có Menu Sprint 1, tài liệu và cấu hình CI; backend Sprint 2 đang được kiểm thử riêng trong sandbox. Chưa xác nhận luồng end-to-end, CD, production hay khả năng cài đặt PWA. Khi FR-10 chưa triển khai, đơn PENDING bỏ dở có thể tiếp tục giữ tồn kho; không có cơ chế tự hoàn kho.
-
-**Đối chiếu 30/11/2026:** [ma trận sandbox V2.3](docs/traceability-v2.3.md), [ADR-007 bổ sung](docs/architecture/adr/007-sandbox-v2.3-addendum.md), [CI evidence PR #11](docs/continuous-integration/README.md). Các tạo phẩm deployment và API trên main vẫn chờ tích hợp.
+**Giới hạn tại mốc 01/12/2026:** PR #16 đã merge backend Sprint 1; V2.7 đã kiểm thử local sau tích hợp, chờ review/CI/merge. Frontend snapshot vẫn là menu Sprint 1. Chưa xác nhận E2E, CD, production, PWA cài đặt. FR-02/10/11/12/13 chưa triển khai backend; đơn PENDING bỏ dở có thể giữ tồn kho. [Truy vết hiện tại](docs/traceability-matrix.md) · [Minh chứng lịch sử V2.3](docs/verification/sandbox-v2.3/README.md).

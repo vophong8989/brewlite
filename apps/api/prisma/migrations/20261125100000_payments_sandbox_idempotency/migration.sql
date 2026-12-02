@@ -1,0 +1,11 @@
+BEGIN;
+ALTER TABLE "Payment" ADD COLUMN "userId" TEXT;
+UPDATE "Payment" AS p SET "userId" = o."userId" FROM "Order" AS o WHERE p."orderId" = o.id;
+ALTER TABLE "Payment" ALTER COLUMN "userId" SET NOT NULL;
+DROP INDEX "Payment_idempotencyKey_key";
+CREATE UNIQUE INDEX "Payment_userId_idempotencyKey_key" ON "Payment"("userId", "idempotencyKey");
+CREATE INDEX "Payment_orderId_idx" ON "Payment"("orderId");
+ALTER TABLE "Payment" DROP CONSTRAINT "Payment_orderId_fkey";
+ALTER TABLE "Payment" ADD CONSTRAINT "Payment_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Payment" ADD CONSTRAINT "Payment_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+COMMIT;

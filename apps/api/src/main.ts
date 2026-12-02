@@ -1,8 +1,10 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
+import { buildBrewLiteOpenApi } from './openapi/brewlite-openapi';
+import { installHttpSecurity } from './common/security/http-security';
 import { GlobalExceptionFilter } from './common/filters/http-exception.filter';
 import {
   parseCorsOrigins,
@@ -23,7 +25,7 @@ async function bootstrap(): Promise<void> {
     allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
   });
 
-  app.getHttpAdapter().getInstance().disable('x-powered-by');
+  installHttpSecurity(app);
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -34,13 +36,7 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new GlobalExceptionFilter());
 
   if (process.env.NODE_ENV !== 'production') {
-    const swaggerConfig = new DocumentBuilder()
-      .setTitle('BrewLite API')
-      .setDescription('API hệ thống đặt đồ uống BrewLite')
-      .setVersion('1.0')
-      .addBearerAuth()
-      .build();
-    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    const document = buildBrewLiteOpenApi(app);
     SwaggerModule.setup('api-docs', app, document);
   }
 
