@@ -1,0 +1,51 @@
+BREWLITE - PRODUCTION DATABASE VERIFICATION
+Ngay kiem tra: 04/12/2026 (GMT+7)
+Nguon: Tong hop tu ket qua PowerShell/psql do nguoi dung cung cap trong cuoc tro chuyen. Khong phai log chay lai doc lap.
+
+psql (16.16 (Debian 16.16-1.pgdg13+1))
+SSL connection (protocol: TLSv1.3, cipher: TLS_AES_128_GCM_SHA256, compression: off)
+
+SELECT current_database();
+ brewlite_5w14
+
+\dt
+ public | Order
+ public | OrderItem
+ public | OrderItemTopping
+ public | Payment
+ public | Product
+ public | ProductSize
+ public | ProductTopping
+ public | Topping
+ public | User
+ public | _prisma_migrations
+(10 rows)
+
+SELECT COUNT(*) FROM "User";
+4
+SELECT COUNT(*) FROM "Order";
+2
+SELECT COUNT(*) FROM "Payment";
+2
+SELECT COUNT(*) FROM "Product";
+9
+
+SELECT migration_name, finished_at FROM "_prisma_migrations";
+20261123000000_init                         | 2026-12-03 17:11:59.327019+00
+20261125090000_orders_sandbox_subtotal      | 2026-12-03 17:11:59.353779+00
+20261125100000_payments_sandbox_idempotency | 2026-12-03 17:11:59.433907+00
+(3 rows)
+
+SELECT status, COUNT(*) FROM "Order" GROUP BY status;
+PAID | 2
+SELECT status, COUNT(*) FROM "Payment" GROUP BY status;
+SUCCESS | 2
+
+Ket qua cap nhat sau do:
+SELECT status, COUNT(*) FROM "Order" GROUP BY status;
+COMPLETED | 3
+SELECT status, COUNT(*) FROM "Payment" GROUP BY status;
+SUCCESS | 3
+
+Ket luan: Ket noi TLS thanh cong, 10 bang, 3 migration co finished_at, 9 san pham; ket qua cuoi ghi nhan 3 don COMPLETED va 3 thanh toan mo phong SUCCESS. Chua doi chieu tung giao dich voi tung don, chua xac nhan toan bo luong production hay CD tu dong.
+Ghi chu: Da loai bo URL ket noi va mat khau. Cac loi dan lenh terminal da duoc bo qua khi tong hop vi cac truy van tuong ung da chay thanh cong sau do. Can thay mat khau da lo va kiem tra lai ket noi.
