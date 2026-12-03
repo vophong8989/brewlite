@@ -17,3 +17,7 @@ VPS/Kubernetes: tăng chi phí/vận hành, ngoài phạm vi. Chỉ Git build kh
 
 ## Liên quan
 D2, D3; NFR-02, NFR-03, NFR-05, NFR-06; ARCH-WEB, ARCH-API, ARCH-DB, ARCH-CI, ARCH-REG.
+
+## Bổ sung quyết định triển khai (03/12/2026)
+
+Sau PR #19, chọn Render Git-backed Docker build từ SHA đã qua CI và Secret Scan bằng Render API `commitId`, không sử dụng deploy hook trỏ latest. GHCR lưu image theo SHA để phân phối, không khẳng định Render sử dụng image này. Tag semver sẽ tạo khi release được nghiệm thu. Vercel dùng CLI build/deploy prebuilt cùng SHA, không dùng Git auto-deploy. Lý do: tránh provider tự triển khai trước CI, đơn giản hóa quyền registry private trên gói miễn phí. CD mặc định tắt deploy cloud đến khi hoàn tất provisioning. Cần đối chiếu Deploy-01 (PR #13) với nền tảng thực tế sau triển khai. [Hướng dẫn triển khai](../../deployment.md), [rollback](../../rollback-guide.md). Chưa xác nhận chạy CD hoặc production.

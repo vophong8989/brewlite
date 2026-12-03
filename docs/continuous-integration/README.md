@@ -34,3 +34,7 @@ Mỗi run tạo mật khẩu demo ngẫu nhiên và mask trên log, không sử 
 4. Review chéo và chỉ merge khi required checks thành công. Kiểm tra run main sau merge.
 
 Trạng thái tại thời điểm soạn: cấu hình CI mới chưa chạy trên GitHub Actions. Các số test là mục tiêu dựa trên [minh chứng V2.7](../verification/integrated-v2.7/README.md) và [R3 local](../verification/frontend-sprint2.md), không phải kết quả CI mới. CD, GHCR, production smoke và rollback cần PR riêng sau khi CI ổn định.
+
+## Mốc PR #19 (03/12/2026)
+
+Commit đầu `a52f25b` fail vì Playwright 1.51.1 không hỗ trợ Ubuntu 26.04. Commit sửa `469d57c` pin runner `ubuntu-24.04`, ảnh PR xác nhận xanh, review approve và merge `26d5718` với 2 checks PASS. [PR #19](https://github.com/vophong8989/brewlite/pull/19). Cần lưu log chi tiết của run và run push main để nghiệm thu, không dùng ảnh PR thay cho bằng chứng production. [CD candidate](../deployment.md) kiểm tra đúng SHA main đã qua CI và Secret Scan.

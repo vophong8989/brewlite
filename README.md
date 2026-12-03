@@ -124,7 +124,7 @@ brewlite/
 - Integration: `node test/integration/run.cjs --local` tại `apps/api`, Docker đang chạy. Dùng DB thử nghiệm riêng 55433.
 - Web: `npm test`, `npm run lint` tại `apps/web` (21/21 PASS local).
 - Browser smoke: [minh chứng R3 và cách chạy](docs/verification/frontend-sprint2.md). Chỉ chạy trên DB demo riêng; cài Playwright ngoài dependency của ứng dụng: `npm install --prefix tmp/browser-tools --no-save --package-lock=false playwright@1.51.1`; chạy `node tmp/browser-tools/node_modules/playwright/cli.js install chromium`; trong PowerShell đặt `$env:BREWLITE_PLAYWRIGHT_MODULE = (Join-Path (Get-Location).Path 'tmp/browser-tools/node_modules/playwright')` rồi `node tests/e2e/smoke.cjs`. Dùng `.env.demo` của project demo đang chạy.
-- CI mở rộng: bắt buộc lint/test/build, migration/seed, 17 PostgreSQL Integration Test, Docker Compose và Playwright R3. Xem [quy trình CI](docs/continuous-integration/README.md). Kết quả CI mở rộng cần được xác nhận trên GitHub Actions; PASS local không thay thế CI.
+- CI mở rộng: bắt buộc lint/test/build, migration/seed, 17 PostgreSQL Integration Test, Docker Compose và Playwright R3. Xem [quy trình CI](docs/continuous-integration/README.md). PR #19 đã merge tại `26d5718` với 2 checks PASS (ảnh PR ngày 03/12/2026); lưu log chi tiết/main run để nghiệm thu.
 
 ---
 
@@ -132,15 +132,15 @@ brewlite/
 
 - Web: `npm run build` tại `apps/web`, cấu hình `NEXT_PUBLIC_API_URL`.
 - API: `npm run build` tại `apps/api`.
-- Docker API: từ gốc repo `docker build -t brewlite-api:local apps/api`. CI mở rộng build cả API và web qua Compose; cả hai image đã build thành công trong Compose local, kết quả CI mới cần xác nhận.
+- Docker API: từ gốc repo `docker build -t brewlite-api:local apps/api`. CI mở rộng build cả API và web qua Compose; cả hai image đã build thành công trong Compose local, PR #19 đã merge với 2 checks PASS.
 
 ---
 
 ## 7. Triển khai (Deploy), Bảo mật & Hoàn tác (Rollback)
 
 - **Bảo mật API:** production kiểm tra JWT secret (ít nhất 32 ký tự, không dùng giá trị mẫu), CORS origin cụ thể và tắt tùy chọn mô phỏng kết quả thanh toán. Seed production yêu cầu mật khẩu tài khoản riêng khi chạy seed. Rate limit auth theo socket IP và process; cần kiểm tra proxy khi deploy. Swagger chỉ bật ngoài production. Thanh toán vẫn là mô phỏng, không giao dịch tiền thật.
-- **Triển khai Production (Vercel + Render + GitHub Actions CD):** Sẽ bổ sung ở Sprint 2 (tuần 5). Tài liệu `docs/deployment.md` sẽ được bổ sung khi triển khai.
-- **Quy trình Rollback khi sự cố:** Sẽ bổ sung ở Sprint 2 (tuần 5).
+- **Triển khai Production (Vercel + Render + GitHub Actions CD):** [Hướng dẫn triển khai](docs/deployment.md) và [workflow CD](.github/workflows/cd.yml) đã được chuẩn bị. Gate kiểm tra đúng SHA main + CI/Secret Scan; GHCR lưu image theo SHA; deploy cloud mặc định tắt đến khi cấu hình xong. Chưa nghiệm thu production.
+- **Quy trình Rollback khi sự cố:** [Hướng dẫn rollback](docs/rollback-guide.md); chưa diễn tập production.
 
 ---
 
