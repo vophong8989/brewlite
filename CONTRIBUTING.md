@@ -54,7 +54,7 @@ Mỗi commit phải tuân theo định dạng (mô tả commit viết bằng ti�
 ## 4. Quy định về Sơ đồ & Bảo mật
 
 - **Sơ đồ:** Chỉ sử dụng **PlantUML**. Mỗi file `.puml` trong `docs/diagrams/` bắt buộc phải có file kết xuất `.svg` trùng tên đi kèm trong cùng commit/PR.
-- **Bảo mật:** Tuyệt đối không commit file `.env`, mật khẩu, token hoặc chuỗi kết nối thật. Không `echo` biến môi trường trong GitHub Actions. Không để chữ `TODO` trong tài liệu nộp (chỉ dùng `TBD` trong `docs/traceability-matrix.md` cho phần chưa có tạo phẩm).
+- **Bảo mật:** Tuyệt đối không commit file `.env`, mật khẩu, token hoặc chuỗi kết nối thật. Không `echo` biến môi trường trong GitHub Actions. Không để ghi chú dở dang trong tài liệu nộp (chỉ dùng `TBD` trong `docs/traceability-matrix.md` cho phần chưa có tạo phẩm).
 
 ---
 
