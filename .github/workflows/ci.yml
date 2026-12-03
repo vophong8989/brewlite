@@ -17,8 +17,8 @@ concurrency:
 jobs:
   ci:
     name: ci
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
 
     services:
       postgres:
@@ -67,32 +67,17 @@ jobs:
             exit 1
           fi
 
-      # Xóa bước kiểm tra khởi tạo này sau khi apps/api và apps/web đã có mã, để thiếu package.json làm CI đỏ
-      - name: Detect API initialization
-        id: api
+      - name: Require API and web source
         run: |
-          if [ -f "apps/api/package.json" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "Đã tìm thấy apps/api/package.json — kích hoạt các bước kiểm tra API."
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "apps/api chưa có package.json — tạm bỏ qua các bước kiểm tra API."
-          fi
-
-      # Xóa bước kiểm tra khởi tạo này sau khi apps/api và apps/web đã có mã, để thiếu package.json làm CI đỏ
-      - name: Detect Web initialization
-        id: web
-        run: |
-          if [ -f "apps/web/package.json" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "Đã tìm thấy apps/web/package.json — kích hoạt các bước kiểm tra Web."
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "apps/web chưa có package.json — tạm bỏ qua các bước kiểm tra Web."
-          fi
+          test -f apps/api/package.json
+          test -f apps/api/package-lock.json
+          test -f apps/web/package.json
+          test -f apps/web/package-lock.json
+          test -f apps/api/prisma/schema.prisma
+          test -f compose.yaml
+          test -f tests/e2e/smoke.cjs
 
       - name: Setup Node.js 22
-        if: steps.api.outputs.ready == 'true' || steps.web.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -102,34 +87,28 @@ jobs:
             apps/web/package-lock.json
 
       - name: API - Install dependencies
-        if: steps.api.outputs.ready == 'true'
         working-directory: apps/api
         run: npm ci
 
       - name: API - Generate Prisma Client
-        if: steps.api.outputs.ready == 'true'
         working-directory: apps/api
         run: npx prisma generate
 
       - name: API - Lint
-        if: steps.api.outputs.ready == 'true'
         working-directory: apps/api
         run: npm run lint
 
       - name: API - Unit tests
-        if: steps.api.outputs.ready == 'true'
         working-directory: apps/api
         env:
           NODE_ENV: test
         run: npm test -- --ci
 
       - name: API - Build
-        if: steps.api.outputs.ready == 'true'
         working-directory: apps/api
         run: npm run build
 
       - name: API - Verify database migrations and seed
-        if: steps.api.outputs.ready == 'true' && hashFiles('apps/api/prisma/schema.prisma') != ''
         working-directory: apps/api
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/brewlite_ci?schema=public
@@ -140,18 +119,72 @@ jobs:
           # Không đặt SEED_*_PASSWORD để bỏ qua phần seed tài khoản kèm cảnh báo, chỉ seed dữ liệu menu
           npx prisma db seed
 
-      - name: API - Build Docker image
-        if: steps.api.outputs.ready == 'true' && hashFiles('apps/api/Dockerfile') != ''
-        run: docker build -t brewlite-api:ci apps/api
+      # The dedicated runner includes INT-T12 (database outage and recovery).
+      # Do not use the migration/seed service above for destructive tests.
+      - name: API - PostgreSQL integration (17 tests)
+        working-directory: apps/api
+        run: node test/integration/run.cjs --local
 
-      # Chỉ giữ --if-present cho Web vì mã nguồn frontend giai đoạn đầu có thể chưa cấu hình đủ script lint/test/build
       - name: Web - Install, Lint, Test & Build
-        if: steps.web.outputs.ready == 'true'
         working-directory: apps/web
         env:
-          NEXT_PUBLIC_API_URL: http://localhost:3001
+          NEXT_PUBLIC_API_URL: http://localhost:33001
         run: |
           npm ci
-          npm run lint --if-present
-          npm test --if-present
-          npm run build --if-present
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Prepare isolated E2E configuration
+        shell: bash
+        run: |
+          umask 077
+          env_file="$RUNNER_TEMP/brewlite-e2e.env"
+          printf 'DEMO_WEB_PORT=33000\nDEMO_API_PORT=33001\n' > "$env_file"
+          for key in DEMO_DB_PASSWORD DEMO_JWT_SECRET DEMO_STAFF_PASSWORD DEMO_MANAGER_PASSWORD; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$key" "$value" >> "$env_file"
+          done
+          echo "BREWLITE_DEMO_ENV=$env_file" >> "$GITHUB_ENV"
+          echo "COMPOSE_PROJECT_NAME=brewlite-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+      - name: Docker Compose - Build and start demo
+        run: |
+          docker compose --env-file "$BREWLITE_DEMO_ENV" up -d --build --wait --wait-timeout 180
+          # Compose waits for DB and API health; web has no healthcheck.
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --max-time 5 http://localhost:33001/health >/dev/null &&
+               curl --fail --silent --max-time 5 http://localhost:33001/products >/dev/null &&
+               curl --fail --silent --max-time 5 http://localhost:33000/menu >/dev/null; then
+              echo 'COMPOSE AND HTTP SMOKE PASS'
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'Demo readiness failed' >&2
+          exit 1
+
+      - name: Install Playwright browser (test only)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-tools" --no-save --package-lock=false playwright@1.51.1
+          node "$RUNNER_TEMP/browser-tools/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "BREWLITE_PLAYWRIGHT_MODULE=$RUNNER_TEMP/browser-tools/node_modules/playwright" >> "$GITHUB_ENV"
+
+      - name: Browser - Playwright E2E R3
+        run: node tests/e2e/smoke.cjs
+
+      - name: Stop isolated test containers
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "${BREWLITE_DEMO_ENV:-}" ] && [ -f "$BREWLITE_DEMO_ENV" ]; then
+            docker compose --env-file "$BREWLITE_DEMO_ENV" ps || true
+            docker compose --env-file "$BREWLITE_DEMO_ENV" down --volumes --remove-orphans
+            rm -f "$BREWLITE_DEMO_ENV"
+          fi
+          # The runner owns this label and name; never remove an unrelated container.
+          label=$(docker inspect --format '{{ index .Config.Labels "brewlite.integration" }}' brewlite-integration-db 2>/dev/null || true)
+          if [ "$label" = 'v1' ]; then
+            docker rm -f brewlite-integration-db
+          fi
