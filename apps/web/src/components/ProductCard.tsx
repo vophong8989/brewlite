@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { categoryLabel, formatVnd, type Product } from "@/lib/products";
 
@@ -24,6 +25,7 @@ export default function ProductCard({ product }: { product: Product }) {
       <h3>{product.name}</h3>
       <p className="drink-description">{product.description}</p>
       <p className="price">{formatVnd(product.basePrice)}</p>
+      <Link className="action-link" href={`/product?id=${encodeURIComponent(product.id)}`}>Xem chi tiết</Link>
     </article>
   );
 }

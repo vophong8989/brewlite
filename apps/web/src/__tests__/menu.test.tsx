@@ -144,3 +144,12 @@ test('UI-T12 FR-01-AC3 shows a network error and a retry button when fetch rejec
   expect(await screen.findByText('Không kết nối được máy chủ. Vui lòng thử lại.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
 });
+
+test('FR-02 filters menu by category locally', async () => {
+  global.fetch = jest.fn().mockResolvedValue(response(products));
+  render(<MenuList />);
+  await screen.findByText('Cà phê sữa đá');
+  fireEvent.change(screen.getByLabelText('Danh mục'), { target: { value: 'tea' } });
+  expect(screen.queryByText('Cà phê sữa đá')).not.toBeInTheDocument();
+  expect(screen.getByText('Trà đào')).toBeInTheDocument();
+});
