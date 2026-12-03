@@ -56,7 +56,7 @@ brewlite/
 │   ├── ISSUE_TEMPLATE/             # Mẫu user story và bug
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── CONTRIBUTING.md
-├── docker-compose.yml
+├── compose.yaml
 ├── .env.example
 └── README.md
 ```
@@ -72,9 +72,24 @@ brewlite/
    Cập nhật các giá trị phù hợp trong file `.env` (không commit file `.env`).
 
 2. **Chạy toàn bộ hệ thống bằng Docker Compose:**
-   Sẽ bổ sung ở Sprint 2 (tuần 5) sau khi hoàn thiện `docker-compose.yml`.
+    Dùng `compose.yaml` cho demo local, không dùng trên production. Từ gốc repo, với Docker Desktop đang chạy, dùng PowerShell dưới đây để tạo cấu hình mới nếu chưa có, rồi khởi động. Không dùng chung DB production.
 
-3. **Chạy frontend Sprint 1:** từ thư mục gốc, với Node.js 22 theo CI:
+   ```powershell
+   if (!(Test-Path .env.demo)) {
+       $values = @(
+           'DEMO_WEB_PORT=33000', 'DEMO_API_PORT=33001'
+       )
+       foreach ($key in 'DEMO_DB_PASSWORD','DEMO_JWT_SECRET','DEMO_STAFF_PASSWORD','DEMO_MANAGER_PASSWORD') {
+           $values += "$key=$([Guid]::NewGuid().ToString('N'))$([Guid]::NewGuid().ToString('N'))"
+       }
+       $values | Set-Content -Encoding ASCII .env.demo
+   }
+   docker compose --env-file .env.demo -p brewlite-demo up -d --build
+   ```
+
+   Mở `http://localhost:33000/menu`, API `http://localhost:33001/health`. Dùng cổng khác nếu bị trùng (đồng bộ cấu hình). Tài khoản demo STAFF là `staff@brewlite.local`, MANAGER là `manager@brewlite.local`, mật khẩu xem tại `.env.demo` trên máy. Không commit hoặc gửi file này. Dừng bằng `docker compose --env-file .env.demo -p brewlite-demo down` (không xóa volume).
+
+3. **Chạy frontend trực tiếp (không dùng Compose):** từ thư mục gốc, với Node.js 22 theo CI:
 
    ```bash
    cd apps/web
@@ -82,7 +97,7 @@ brewlite/
    npm run dev
    ```
 
-   Mở `http://localhost:3000/menu` hoặc `/`. Cấu hình `NEXT_PUBLIC_API_URL` trong `.env.local` của web trỏ đến API đang chạy (ví dụ `http://localhost:3001`). Nếu API chưa có, menu sẽ hiển thị lỗi kết nối; không phải luồng end-to-end đã hoàn thành. Backend Sprint 1 đã merge PR #16; Sprint 2 nằm trong PR tích hợp V2.7 này.
+   Mở `http://localhost:3000/menu` hoặc `/`. Cấu hình `NEXT_PUBLIC_API_URL` trong `.env.local` của web trỏ đến API đang chạy (ví dụ `http://localhost:3001`). Nếu API chưa có, menu sẽ hiển thị lỗi kết nối; không phải luồng end-to-end đã hoàn thành. Frontend Sprint 2 cần Backend V2.7.
 
 4. **Chạy API local (Sprint 2):** cần PostgreSQL 16 đang chạy, database local riêng đã tạo, Node 22. Trong `.env` gốc đặt `DATABASE_URL` đúng DB local, `JWT_SECRET` ngẫu nhiên đủ dài, `CORS_ORIGIN=http://localhost:3000`, `PORT=3001`, `NODE_ENV=development`. Đặt mật khẩu seed riêng cho STAFF/MANAGER nếu cần demo; không dùng thông tin production. `PAYMENT_ALLOW_SIMULATE=true` chỉ dùng local/demo.
 
@@ -103,12 +118,13 @@ brewlite/
 
 ## 5. Kiểm thử (Test)
 
-**Mốc PR Sprint 2 (01/12/2026):** 301 regression + 17 Integration Test PostgreSQL = 318/318 PASS local. [Minh chứng V2.7](docs/verification/integrated-v2.7/README.md), [API V2.7](docs/api-contract-v2.7.md). Kết quả local không thay thế CI hoặc E2E.
+**Mốc PR Sprint 2 (01/12/2026):** 301 regression + 17 Integration Test PostgreSQL = 318/318 PASS local. [Minh chứng V2.7](docs/verification/integrated-v2.7/README.md), [API V2.7](docs/api-contract-v2.7.md). Kết quả local không thay thế CI.
 
 - API: `npm run lint`, `npm test`, `npm run build` tại `apps/api`.
 - Integration: `node test/integration/run.cjs --local` tại `apps/api`, Docker đang chạy. Dùng DB thử nghiệm riêng 55433.
-- Web: `npm test`, `npm run lint` tại `apps/web`.
-- CI hiện kiểm tra lint/test/build, migration/seed và Docker build; chưa gọi integration runner. E2E chưa nghiệm thu.
+- Web: `npm test`, `npm run lint` tại `apps/web` (21/21 PASS local).
+- Browser smoke: [minh chứng R3 và cách chạy](docs/verification/frontend-sprint2.md). Chỉ chạy trên DB demo riêng; cài Playwright ngoài dependency của ứng dụng: `npm install --prefix tmp/browser-tools --no-save --package-lock=false playwright@1.51.1`; chạy `node tmp/browser-tools/node_modules/playwright/cli.js install chromium`; trong PowerShell đặt `$env:BREWLITE_PLAYWRIGHT_MODULE = (Join-Path (Get-Location).Path 'tmp/browser-tools/node_modules/playwright')` rồi `node tests/e2e/smoke.cjs`. Dùng `.env.demo` của project demo đang chạy.
+- CI hiện kiểm tra lint/test/build, migration/seed và Docker build; chưa gọi integration runner. E2E R3 đã PASS local ngày 02/12/2026; CI chưa tự động chạy E2E.
 
 ---
 
@@ -116,7 +132,7 @@ brewlite/
 
 - Web: `npm run build` tại `apps/web`, cấu hình `NEXT_PUBLIC_API_URL`.
 - API: `npm run build` tại `apps/api`.
-- Docker API: từ gốc repo `docker build -t brewlite-api:local apps/api`. Sprint 1 đã build thành công; V2.7 sau tích hợp chờ CI build image.
+- Docker API: từ gốc repo `docker build -t brewlite-api:local apps/api`. Cả image API và web đã build thành công trong Compose local.
 
 ---
 
@@ -143,4 +159,4 @@ brewlite/
 
 Cột "Trạng thái" được cập nhật khi PR tương ứng merge vào `main`. Tài liệu đã merge không đồng nghĩa quyết định thiết kế đã được cả nhóm phê duyệt hoặc tính năng đã nghiệm thu.
 
-**Giới hạn tại mốc 01/12/2026:** PR #16 đã merge backend Sprint 1; V2.7 đã kiểm thử local sau tích hợp, chờ review/CI/merge. Frontend snapshot vẫn là menu Sprint 1. Chưa xác nhận E2E, CD, production, PWA cài đặt. FR-02/10/11/12/13 chưa triển khai backend; đơn PENDING bỏ dở có thể giữ tồn kho. [Truy vết hiện tại](docs/traceability-matrix.md) · [Minh chứng lịch sử V2.3](docs/verification/sandbox-v2.3/README.md).
+**Giới hạn tại mốc R3 (02/12/2026):** V2.7 và Frontend Sprint 2 đã chạy cùng nhau local. [Minh chứng R3](docs/verification/frontend-sprint2.md) · [Truy vết](docs/traceability-matrix.md). CI/review của PR frontend, CD, production và PWA cài đặt chưa được xác nhận. FR-02 mới lọc danh mục phía client, chưa có lọc giá hoặc query API; FR-10/11/12/13 chưa triển khai. Đơn PENDING bỏ dở có thể giữ tồn kho. Thanh toán là mô phỏng, không dùng tiền thật.

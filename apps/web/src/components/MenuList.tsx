@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import ProductCard from "@/components/ProductCard";
-import { getProducts, type Product } from "@/lib/products";
+import { getProducts, categoryLabel, type Product } from "@/lib/products";
 
 type UiState = "loading" | "empty" | "error" | "success";
 
 export default function MenuList() {
+  const [category, setCategory] = useState("");
   const [requestKey, setRequestKey] = useState(0);
   const [state, setState] = useState<UiState>("loading");
   const [products, setProducts] = useState<Product[]>([]);
@@ -75,7 +76,10 @@ export default function MenuList() {
   );
   if (state === "empty") return <section className="state-panel" role="status"><h2>Hiện chưa có đồ uống</h2><p>Hãy quay lại sau nhé.</p></section>;
   if (state === "error") return <section role="alert" className="state-panel"><h2>Không tải được menu</h2><p>{errorMessage}</p><button type="button" onClick={retry}>Thử lại</button></section>;
-  return <section aria-label="Danh sách đồ uống" className="drink-grid">
-    {products.map(p => <ProductCard product={p} key={p.id} />)}
-  </section>;
+  return <>
+    <label className="filter-row">Danh mục <select value={category} onChange={e => setCategory(e.target.value)}><option value="">Tất cả</option>{Array.from(new Set(products.map(p => p.category))).map(c => <option key={c} value={c}>{categoryLabel(c)}</option>)}</select></label>
+    <section aria-label="Danh sách đồ uống" className="drink-grid">
+      {products.filter(p => !category || p.category === category).map(p => <ProductCard product={p} key={p.id} />)}
+    </section>
+  </>;
 }
