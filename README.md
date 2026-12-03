@@ -124,7 +124,7 @@ brewlite/
 - Integration: `node test/integration/run.cjs --local` tại `apps/api`, Docker đang chạy. Dùng DB thử nghiệm riêng 55433.
 - Web: `npm test`, `npm run lint` tại `apps/web` (21/21 PASS local).
 - Browser smoke: [minh chứng R3 và cách chạy](docs/verification/frontend-sprint2.md). Chỉ chạy trên DB demo riêng; cài Playwright ngoài dependency của ứng dụng: `npm install --prefix tmp/browser-tools --no-save --package-lock=false playwright@1.51.1`; chạy `node tmp/browser-tools/node_modules/playwright/cli.js install chromium`; trong PowerShell đặt `$env:BREWLITE_PLAYWRIGHT_MODULE = (Join-Path (Get-Location).Path 'tmp/browser-tools/node_modules/playwright')` rồi `node tests/e2e/smoke.cjs`. Dùng `.env.demo` của project demo đang chạy.
-- CI hiện kiểm tra lint/test/build, migration/seed và Docker build; chưa gọi integration runner. E2E R3 đã PASS local ngày 02/12/2026; CI chưa tự động chạy E2E.
+- CI mở rộng: bắt buộc lint/test/build, migration/seed, 17 PostgreSQL Integration Test, Docker Compose và Playwright R3. Xem [quy trình CI](docs/continuous-integration/README.md). Kết quả CI mở rộng cần được xác nhận trên GitHub Actions; PASS local không thay thế CI.
 
 ---
 
@@ -132,7 +132,7 @@ brewlite/
 
 - Web: `npm run build` tại `apps/web`, cấu hình `NEXT_PUBLIC_API_URL`.
 - API: `npm run build` tại `apps/api`.
-- Docker API: từ gốc repo `docker build -t brewlite-api:local apps/api`. CI kiểm tra Docker build API; cả image API và web đã build thành công trong Compose local.
+- Docker API: từ gốc repo `docker build -t brewlite-api:local apps/api`. CI mở rộng build cả API và web qua Compose; cả hai image đã build thành công trong Compose local, kết quả CI mới cần xác nhận.
 
 ---
 
