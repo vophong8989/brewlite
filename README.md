@@ -118,7 +118,7 @@ brewlite/
 
 ## 5. Kiểm thử (Test)
 
-**Mốc PR Sprint 2 (01/12/2026):** 301 regression + 17 Integration Test PostgreSQL = 318/318 PASS local. [Minh chứng V2.7](docs/verification/integrated-v2.7/README.md), [API V2.7](docs/api-contract-v2.7.md). Kết quả local không thay thế CI.
+**Mốc PR Sprint 2 (01/12/2026, PR #17 đã merge):** 301 regression + 17 Integration Test PostgreSQL = 318/318 PASS local. [Minh chứng V2.7](docs/verification/integrated-v2.7/README.md), [API V2.7](docs/api-contract-v2.7.md). Kết quả local không thay thế CI.
 
 - API: `npm run lint`, `npm test`, `npm run build` tại `apps/api`.
 - Integration: `node test/integration/run.cjs --local` tại `apps/api`, Docker đang chạy. Dùng DB thử nghiệm riêng 55433.
@@ -132,7 +132,7 @@ brewlite/
 
 - Web: `npm run build` tại `apps/web`, cấu hình `NEXT_PUBLIC_API_URL`.
 - API: `npm run build` tại `apps/api`.
-- Docker API: từ gốc repo `docker build -t brewlite-api:local apps/api`. Cả image API và web đã build thành công trong Compose local.
+- Docker API: từ gốc repo `docker build -t brewlite-api:local apps/api`. CI kiểm tra Docker build API; cả image API và web đã build thành công trong Compose local.
 
 ---
 
@@ -159,4 +159,4 @@ brewlite/
 
 Cột "Trạng thái" được cập nhật khi PR tương ứng merge vào `main`. Tài liệu đã merge không đồng nghĩa quyết định thiết kế đã được cả nhóm phê duyệt hoặc tính năng đã nghiệm thu.
 
-**Giới hạn tại mốc R3 (02/12/2026):** V2.7 và Frontend Sprint 2 đã chạy cùng nhau local. [Minh chứng R3](docs/verification/frontend-sprint2.md) · [Truy vết](docs/traceability-matrix.md). CI/review của PR frontend, CD, production và PWA cài đặt chưa được xác nhận. FR-02 mới lọc danh mục phía client, chưa có lọc giá hoặc query API; FR-10/11/12/13 chưa triển khai. Đơn PENDING bỏ dở có thể giữ tồn kho. Thanh toán là mô phỏng, không dùng tiền thật.
+**Giới hạn tại mốc sau PR #18 (03/12/2026):** V2.7 và Frontend Sprint 2 đã chạy cùng nhau local. [Minh chứng R3](docs/verification/frontend-sprint2.md) · [Truy vết](docs/traceability-matrix.md). PR #17 và #18 đã merge với 2 checks PASS mỗi PR; CD, production và PWA cài đặt chưa được xác nhận. FR-02 mới lọc danh mục phía client, chưa có lọc giá hoặc query API; FR-10/11/12/13 chưa triển khai. Đơn PENDING bỏ dở có thể giữ tồn kho. Thanh toán là mô phỏng, không dùng tiền thật.

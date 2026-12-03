@@ -18,7 +18,7 @@
 
 ## 2. Bảng ma trận truy vết tổng hợp
 
-Mốc R3 ngày 02/12/2026: Backend V2.7 PASS local 318/318 (01/12), Frontend PASS 21/21 và E2E smoke PASS (02/12). Liên kết code frontend thuộc PR feat/web-sprint2; CI/review/merge của PR này chưa xác nhận. [Minh chứng R3](verification/frontend-sprint2.md). [Minh chứng](verification/integrated-v2.7/README.md); [V2.3 lịch sử](traceability-v2.3.md).
+Mốc R3 ngày 02/12/2026: Backend V2.7 PASS local 318/318 (01/12), Frontend PASS 21/21 và E2E smoke PASS (02/12). Backend PR #17 và frontend PR #18 đã merge (main c619538); mỗi PR có 2 checks PASS. Integration/E2E tự động trên CI và production chưa xác nhận. [Minh chứng R3](verification/frontend-sprint2.md). [Minh chứng](verification/integrated-v2.7/README.md); [V2.3 lịch sử](traceability-v2.3.md).
 
 | Mã yêu cầu | Use-case / User Story | Thiết kế / Sơ đồ | Code / API | Test |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ Mốc R3 ngày 02/12/2026: Backend V2.7 PASS local 318/318 (01/12), Frontend PAS
 | FR-12 | US-14; UC-15 | [Class-01](diagrams/class-domain.puml) (`LoyaltyTransaction` mở rộng) | Chuyển trạng thái `COMPLETED` (Could); code: TBD | TBD |
 | FR-13 | US-15; UC-16 | [Class-01](diagrams/class-domain.puml) (`Product`) | `POST /products`; `PATCH /products/:id`; `PATCH /products/:id/stock` (Could); code: TBD | TBD |
 | NFR-01 | US-01, US-17; UC-03 | [ARCH-API](architecture/architecture.md), [ARCH-WEB](architecture/architecture.md) | [Products](../apps/api/src/products/products.controller.ts); chưa đo p95 | TBD |
-| NFR-02 | US-05, US-06, US-18; UC-08, UC-09 | [Sequence-01](diagrams/sequence-checkout.puml), [Class-01](diagrams/class-domain.puml), Deploy-01 (TBD), [ARCH-API](architecture/architecture.md), [ARCH-DB](architecture/architecture.md), [ADR-007](architecture/adr/007-order-payment-design.md) (đề xuất) | [JWT](../apps/api/src/auth/jwt-config.ts); [HTTP security](../apps/api/src/common/security/http-security.ts); [Secret Scan](../.github/workflows/secret-scan.yml) | INT-T01/02/08/10/11, INT-X05; HTTPS/proxy/CI PR chưa xác minh; [local V2.7](verification/integrated-v2.7/README.md) |
+| NFR-02 | US-05, US-06, US-18; UC-08, UC-09 | [Sequence-01](diagrams/sequence-checkout.puml), [Class-01](diagrams/class-domain.puml), Deploy-01 (TBD), [ARCH-API](architecture/architecture.md), [ARCH-DB](architecture/architecture.md), [ADR-007](architecture/adr/007-order-payment-design.md) (đề xuất) | [JWT](../apps/api/src/auth/jwt-config.ts); [HTTP security](../apps/api/src/common/security/http-security.ts); [Secret Scan](../.github/workflows/secret-scan.yml) | INT-T01/02/08/10/11, INT-X05; HTTPS/proxy production chưa xác minh; PR #17/#18 2 checks PASS; [local V2.7](verification/integrated-v2.7/README.md) |
 | NFR-03 | US-17, US-18; UC-03 | Deploy-01 (TBD), [ARCH-API](architecture/architecture.md), [ARCH-DB](architecture/architecture.md), [ADR-007](architecture/adr/007-order-payment-design.md) (đề xuất) | [Health](../apps/api/src/health/health.controller.ts); [migration](../apps/api/prisma/schema.prisma) | INT-T12; production chưa xác minh; [local V2.7](verification/integrated-v2.7/README.md) |
 | NFR-04 | US-01, US-17 | [Activity-01](diagrams/activity-end-to-end.puml), [ARCH-WEB](architecture/architecture.md) | [MenuList](../apps/web/src/components/MenuList.tsx), [CSS](../apps/web/src/app/globals.css), [manifest](../apps/web/src/app/manifest.ts); [CSS](../apps/web/src/app/globals.css) | [Menu UI tests](../apps/web/src/__tests__/menu.test.tsx) (loading/empty/error); E2E cart 375 px PASS; cài PWA/thiết bị thật chưa xác nhận; [R3 local](verification/frontend-sprint2.md) |
 | NFR-05 | US-17, US-18 | Deploy-01 (TBD), [ARCH-CI](architecture/architecture.md) | [CI](../.github/workflows/ci.yml); [Dockerfile](../apps/api/Dockerfile); CD/HTTPS chưa xác nhận; [Compose](../compose.yaml); [Web Dockerfile](../apps/web/Dockerfile) | CI PR #11 lịch sử; Sprint 1 Docker build PASS; [local V2.7](verification/integrated-v2.7/README.md); Compose/HTTP smoke PASS; CD/HTTPS production chưa xác nhận; [R3 local](verification/frontend-sprint2.md) |
@@ -49,10 +49,10 @@ Mốc R3 ngày 02/12/2026: Backend V2.7 PASS local 318/318 (01/12), Frontend PAS
 | Ngày | PR / Nhánh | Người cập nhật | Phần đã điền / Thay đổi |
 |---|---|---|---|
 | 2026-11-22 | PR #1 (`chore/init-repo-structure`) | Võ Quốc Phong | Khởi tạo cấu trúc 5 cột cho 19 yêu cầu (`FR-01..FR-13`, `NFR-01..NFR-06`), điền danh sách endpoint dự kiến và đặt trạng thái `TBD` cho các tạo phẩm chưa merge lên `main`. |
-| 2026-11-23 | `docs/traceability-update` (PR dự kiến) | Tài | Liên kết các tạo phẩm yêu cầu, UML và kiến trúc đã có; giữ `TBD` cho Deploy-01, ARCH-CI, mã nguồn và kiểm thử chưa xác minh. Chưa xác nhận phạm vi chi tiết của từng sơ đồ; cần review đối chiếu FR trước khi merge. |
+| 2026-11-23 | `docs/traceability-update` (#6) | Tài | Liên kết các tạo phẩm yêu cầu, UML và kiến trúc đã có; giữ `TBD` cho Deploy-01, ARCH-CI, mã nguồn và kiểm thử chưa xác minh. Chưa xác nhận phạm vi chi tiết của từng sơ đồ; cần review đối chiếu FR trước khi merge. |
 | 2026-11-25 | PR #9 (`docs/sprint2-contract-design`) | Tài | Cập nhật thiết kế SRS/API/ADR và sơ đồ; khôi phục liên kết ADR sau PR #6. Không xác nhận triển khai. |
-| 2026-11-29 | `fix/audit-phase1` (đề xuất) | Tài | Sửa tiêu đề bị lặp, bổ sung liên kết Menu, test UI và workflow CI đã có trên main; giữ TBD cho backend, minh chứng CI chưa merge và phần chưa kiểm chứng. |
-
-| 2026-11-30 | `docs/audit-phase5` (đề xuất) | Tài | Giữ 19 yêu cầu, 5 cột và mã truy vết; bổ sung minh chứng CI PR #11, test sandbox V2.3 và sơ đồ đối chiếu. Chờ review và tích hợp chính thức. |
-| 2026-12-01 | `feat/api-sprint2` (PR chờ tạo) | Tài | Cập nhật code và minh chứng 318/318 local; giữ 19 yêu cầu, 5 cột; không xác nhận E2E/production. |
-| 2026-12-02 | `feat/web-sprint2` (đề xuất) | Nhóm | Bổ sung mã frontend, Compose, test và minh chứng R3 local; giữ các yêu cầu mở rộng và production chưa xác nhận. |
+| 2026-11-29 | `fix/audit-phase1` (qua PR #14) | Tài | Sửa tiêu đề bị lặp, bổ sung liên kết Menu, test UI và workflow CI đã có trên main; giữ TBD cho backend, minh chứng CI chưa merge và phần chưa kiểm chứng. |
+| 2026-11-30 | `docs/audit-phase5` (#14) | Tài | Giữ 19 yêu cầu, 5 cột và mã truy vết; bổ sung minh chứng CI PR #11, test sandbox V2.3 và sơ đồ đối chiếu. Đã merge PR #14; đây là minh chứng sandbox lịch sử. |
+| 2026-12-01 | `feat/api-sprint2` (#17) | Tài | Cập nhật code và minh chứng 318/318 local; giữ 19 yêu cầu, 5 cột; không xác nhận E2E/production. |
+| 2026-12-02 | `feat/web-sprint2` (#18) | Nhóm | Bổ sung mã frontend, Compose, test và minh chứng R3 local; giữ các yêu cầu mở rộng và production chưa xác nhận. |
+| 2026-12-03 | `chore/repo-cleanup` (#15, cập nhật) | Nhóm | Đồng bộ lịch sử PR #6, #14, #17, #18 và giữ nguyên kết quả local V2.7/R3; chưa xác nhận CD hoặc production. |
