@@ -37,7 +37,7 @@ Các thành phần có mã truy vết:
 | ARCH-API | NestJS modular monolith | Docker trên Render Web Service | Browser/PWA gọi REST trực tiếp; không có global prefix; PORT từ môi trường |
 | ARCH-DB | PostgreSQL | Render Postgres, Internal URL | ARCH-API kết nối nội bộ 5432; không bật External access |
 | ARCH-PAY | Payment Service mô phỏng | Module nội bộ ARCH-API | Lời gọi nội bộ, không phải HTTP service riêng |
-| ARCH-CI | GitHub Actions | GitHub-hosted runner | CI/CD, GHCR, Render Deploy Hook |
+| ARCH-CI | GitHub Actions | GitHub-hosted runner | CI/CD, GHCR, Render API theo SHA và Vercel CLI |
 | ARCH-REG | GHCR | GitHub Container Registry | Lưu image API theo semver và SHA |
 
 ## 4. Bảng module Level 3 của NestJS API
@@ -91,7 +91,7 @@ Frontend được Vercel phục vụ qua HTTPS nhưng **Browser/PWA của ngư�
 - REST dễ kiểm thử theo API Contract hơn GraphQL trong phạm vi bài; có thể phát sinh nhiều request.
 - Polling 5 giây thay push theo D8 (ADR-006), dễ chạy trên free tier nhưng tăng số request; dừng khi COMPLETED/CANCELLED hoặc rời màn hình.
 - Lazy expiration thay cron vì Render free ngủ; đơn hết hạn chỉ được xử lý khi có truy vấn kích hoạt.
-- Vercel Git integration deploy web độc lập với CD API; cần smoke test cả hai đầu để phát hiện lệch phiên bản.
+- Vercel CLI build/deploy prebuilt cùng SHA với Render Git-backed Docker; smoke test cả hai đầu. [Deploy-01](../diagrams/deployment-production.md) và [CD #3](../verification/production-20261204/cd-production.md) ghi nhận cấu hình thực tế.
 
 ## 8. Rủi ro kiến trúc và giảm thiểu
 
@@ -125,3 +125,5 @@ Frontend được Vercel phục vụ qua HTTPS nhưng **Browser/PWA của ngư�
 - Strict parser hiện thực các DTO Orders/Payments/Staff; không thay thế bằng class-validator tự động nếu chưa chứng minh tương đương validation. PrismaService hiện eager `$connect()` khi init; lazy connect vẫn là mục tiêu ADR, không phải hiện trạng. INT-T12 chỉ chứng minh outage sau khởi động và recovery.
 - Main tại 7ffacb7 chưa có API; CI evidence PR #11 đã merge, chưa chứng minh full pipeline. Deployment Diagram, frontend Sprint 2, Compose, CD và production cần phối hợp với Phong. Không dùng sơ đồ C4 làm bằng chứng deployment.
 - Giữ nguyên ranh giới modular monolith, actor, MoSCoW và ADR đã được chấp nhận. Các đề xuất mới cần review chung.
+
+Mốc 04/12/2026: [Deploy-01](../diagrams/deployment-production.md) và [CD #3](../verification/production-20261204/cd-production.md) bổ sung kiến trúc triển khai thực tế; các ghi chú snapshot cũ ở trên là lịch sử.

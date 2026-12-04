@@ -30,7 +30,7 @@ Xem menu → Chọn tùy chọn (Size/Topping) → Giỏ hàng → Đặt đơn 
 
 ## 3. Cấu trúc repository
 
-Cây bên dưới mô tả các tạo phẩm chính, không liệt kê mọi file. Deployment diagram và minh chứng CD cuối cần bổ sung.
+Cây bên dưới mô tả các tạo phẩm chính, không liệt kê mọi file. [Deployment diagram](docs/diagrams/deployment-production.md) và [minh chứng CD #3](docs/verification/production-20261204/cd-production.md) đã bổ sung (chờ review).
 
 ```text
 brewlite/
@@ -139,7 +139,7 @@ brewlite/
 ## 7. Triển khai (Deploy), Bảo mật & Hoàn tác (Rollback)
 
 - **Bảo mật API:** production kiểm tra JWT secret (ít nhất 32 ký tự, không dùng giá trị mẫu), CORS origin cụ thể và tắt tùy chọn mô phỏng kết quả thanh toán. Seed production yêu cầu mật khẩu tài khoản riêng khi chạy seed. Rate limit auth theo socket IP và process; cần kiểm tra proxy khi deploy. Swagger chỉ bật ngoài production. Thanh toán vẫn là mô phỏng, không giao dịch tiền thật.
-- **Triển khai Production (Vercel + Render + GitHub Actions CD):** [Hướng dẫn triển khai](docs/deployment.md) và [workflow CD](.github/workflows/cd.yml) đã được chuẩn bị. Gate kiểm tra đúng SHA main + CI/Secret Scan; GHCR lưu image theo SHA; deploy cloud chỉ chạy khi `DEPLOY_ENABLED=true`. CI #28 và CD #1 gate/image thành công ở `cfe33b6`; job deploy bị skipped. Render và Vercel đã bootstrap, chưa nghiệm thu CD tự động. Xem [minh chứng production](docs/verification/production-20261204/README.md).
+- **Triển khai Production (Vercel + Render + GitHub Actions CD):** [Hướng dẫn triển khai](docs/deployment.md) và [workflow CD](.github/workflows/cd.yml) đã được chuẩn bị. Gate kiểm tra đúng SHA main + CI/Secret Scan; GHCR lưu image theo SHA; deploy cloud chỉ chạy khi `DEPLOY_ENABLED=true`. CI #28 và CD #1 gate/image thành công ở `cfe33b6`; job deploy bị skipped. Render và Vercel đã bootstrap; CD #3 main 0b71498 (workflow_dispatch) triển khai và smoke chỉ đọc PASS. [Chi tiết CD](docs/verification/production-20261204/cd-production.md). Xem [minh chứng production](docs/verification/production-20261204/README.md).
 - **Quy trình Rollback khi sự cố:** [Hướng dẫn rollback](docs/rollback-guide.md); chưa diễn tập production.
 
 ### Địa chỉ production ghi nhận ngày 04/12/2026
@@ -172,4 +172,4 @@ Render Live, Vercel Ready, PostgreSQL Available; SQL có 3 migration hoàn tất
 
 Cột "Trạng thái" được cập nhật khi PR tương ứng merge vào `main`. Tài liệu đã merge không đồng nghĩa quyết định thiết kế đã được cả nhóm phê duyệt hoặc tính năng đã nghiệm thu.
 
-**Giới hạn tại mốc sau PR #18 (03/12/2026):** V2.7 và Frontend Sprint 2 đã chạy cùng nhau local. [Minh chứng R3](docs/verification/frontend-sprint2.md) · [Truy vết](docs/traceability-matrix.md). PR #17 và #18 đã merge với 2 checks PASS mỗi PR. Mốc 04/12: có minh chứng bootstrap production, CI main và GHCR; CD deploy tự động và PWA cài đặt chưa xác nhận. FR-02 mới lọc danh mục phía client, chưa có lọc giá hoặc query API; FR-10/11/12/13 chưa triển khai. Đơn PENDING bỏ dở có thể giữ tồn kho. Thanh toán là mô phỏng, không dùng tiền thật.
+**Giới hạn tại mốc sau PR #18 (03/12/2026):** V2.7 và Frontend Sprint 2 đã chạy cùng nhau local. [Minh chứng R3](docs/verification/frontend-sprint2.md) · [Truy vết](docs/traceability-matrix.md). PR #17 và #18 đã merge với 2 checks PASS mỗi PR. Mốc 04/12: có minh chứng bootstrap production, CI main và GHCR; CD #3 deploy/smoke PASS; trigger tự động sau CI chưa có ảnh riêng; PWA cài đặt chưa xác nhận. FR-02 mới lọc danh mục phía client, chưa có lọc giá hoặc query API; FR-10/11/12/13 chưa triển khai. Đơn PENDING bỏ dở có thể giữ tồn kho. Thanh toán là mô phỏng, không dùng tiền thật.

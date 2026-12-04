@@ -1,6 +1,6 @@
 # Triển khai BrewLite — Render, Vercel và GHCR
 
-**Trạng thái:** cấu hình CD candidate sau PR #19 (03/12/2026). Chưa có URL hoặc kết quả production được xác minh. Phần này hướng dẫn Task 5.3 và 5.4; không phải biên bản nghiệm thu.
+**Trạng thái (04/12/2026):** CD #3 main `0b71498` đã PASS gate/image/deploy, gồm smoke API/HTTPS/browser chỉ đọc. [Minh chứng](verification/production-20261204/cd-production.md) · [Deploy-01](diagrams/deployment-production.md). Đây là hướng dẫn vận hành, chưa phải nghiệm thu toàn bộ Task 5.4. Web: https://brewlite-iota.vercel.app; API: https://brewlite-api-2ifr.onrender.com. PostgreSQL 16 Singapore; external access và credential chưa xử lý được xác nhận.
 
 ## 1. Quy trình và phạm vi
 
@@ -51,7 +51,7 @@ Repository → Settings → Secrets and variables → Actions. Tạo repository 
 | `PRODUCTION_WEB_URL` | origin HTTPS Vercel thực tế, không slash cuối |
 | `RENDER_SERVICE_ID` | service ID từ Render |
 | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | ID thật từ project settings / `.vercel/project.json` (không commit file này) |
-| `VERCEL_CLI_VERSION` | số phiên bản CLI ổn định cụ thể |
+| `VERCEL_CLI_VERSION` | `68.5.0` (phiên bản nhóm chọn khi chạy CD #3) |
 
 Tạo Actions secrets `RENDER_API_KEY` (Render Account Settings → API Keys) và `VERCEL_TOKEN` (Vercel Account Settings → Tokens, scope tối thiểu có quyền deploy project). Hạn chế tuổi token và quyền, không in ra log. Có thể đặt secret trong environment `production` nếu gói GitHub hỗ trợ; cấu hình chỉ cho phép main và reviewer nếu có. Nếu không, dùng repository secrets và giữ branch protection; workflow vẫn kiểm tra main và CI. GHCR dùng token tự động của Actions, job image có `packages: write`. Nếu 403, kiểm tra Actions policy/package Settings → Manage Actions access, cấp quyền repo đúng; không mở public package chỉ để chữa lỗi. Không tắt required checks.
 
@@ -74,4 +74,4 @@ Tạo Actions secrets `RENDER_API_KEY` (Render Account Settings → API Keys) v�
 | Rollback | Hướng dẫn và lần diễn tập an toàn nếu có |
 | Release | Tag semver + release notes sau nghiệm thu |
 
-Nguồn tham khảo chính thức: [Render Docker](https://render.com/docs/docker), [Render Deploy API](https://api-docs.render.com/reference/create-deploy), [Render PostgreSQL](https://render.com/docs/postgresql-creating-connecting), [Render free](https://render.com/docs/free), [Vercel GitHub Actions](https://vercel.com/kb/guide/how-can-i-use-github-actions-with-vercel), [GitHub workflow runs API](https://docs.github.com/en/rest/actions/workflow-runs). Không có URL production giả lập trong tài liệu.
+Nguồn tham khảo chính thức: [Render Docker](https://render.com/docs/docker), [Render Deploy API](https://api-docs.render.com/reference/create-deploy), [Render PostgreSQL](https://render.com/docs/postgresql-creating-connecting), [Render free](https://render.com/docs/free), [Vercel GitHub Actions](https://vercel.com/kb/guide/how-can-i-use-github-actions-with-vercel), [GitHub workflow runs API](https://docs.github.com/en/rest/actions/workflow-runs). URL production ghi nhận từ minh chứng; kiểm tra lại lúc demo. CD #3 kích hoạt thủ công, chưa lưu log đầy đủ hoặc chứng minh trigger tự động riêng.

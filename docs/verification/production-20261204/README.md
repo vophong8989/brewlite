@@ -29,10 +29,10 @@ Bộ gốc `BrewLite-Production-Evidence (1).zip` giữ ngoài repository. Khôn
 
 ## Việc cần bổ sung trước release
 
-- [ ] CD chạy đủ deploy Render đúng SHA, deploy Vercel, smoke API/HTTPS/browser; lưu URL run, log và digest image.
+- [x] CD #3 chạy đủ deploy Render đúng SHA, deploy Vercel, smoke API/HTTPS/browser; [PROD-09/10](cd-production.md). Cần lưu thêm raw log và digest image.
 - [ ] Chụp menu tải thành công, health 200; kiểm tra cold start và mobile.
 - [ ] Giới hạn external access database theo đề, dùng internal URL từ API; thay credential đã lộ, kiểm tra lại health/menu và xác nhận kết nối cũ bị từ chối. Không ghi secret vào minh chứng.
-- [ ] Chốt deployment diagram nguồn + SVG; ghi lại phương án rollback và phạm vi diễn tập.
+- [ ] Review [deployment diagram nguồn + SVG](../../diagrams/deployment-production.md); ghi lại phạm vi diễn tập rollback.
 - [ ] Đo p95 theo SRS, kiểm tra PWA cài đặt, hoàn thiện audit và demo.
 
 Nguồn local và CI lịch sử: [Evidence index](../../evidence-index.md). Không dùng kết quả local để thay cho nghiệm thu production.
