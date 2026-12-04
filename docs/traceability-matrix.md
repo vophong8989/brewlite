@@ -60,3 +60,4 @@ Mốc R3 ngày 02/12/2026: Backend V2.7 PASS local 318/318 (01/12), Frontend PAS
 | 2026-12-04 | `docs/deployment-production` (đề xuất) | Nhóm (chờ review) | Bổ sung Deploy-01, PROD-09/10; giữ nguyên 19 mã yêu cầu và 5 cột; chưa xác nhận DB private/rollback. |
 | 2026-12-04 | PR #23–#25 | Nhóm | Hotfix cross-spawn backend/frontend; bổ sung hồ sơ Final 1 và minh chứng. |
 | 2026-12-04 | PR #26, main 2d896ee | Nhóm | Chuẩn hóa seed credentials, bổ sung test hồi quy, Docker runtime và dọn boilerplate; CI PR đã PASS, CI/CD main mới cần xác nhận riêng. |
+| 2026-12-04 | PR #27/#28, main 8d3ff13 | Nhóm | Đồng bộ UML, yêu cầu, minh chứng Board/Branch Protection/DB/Vercel; CI #47 348/348, CD #10 và smoke PASS. [EV-11](verification/final-20261204-release-candidate/README.md). Credential rotation, demo và release còn mở. |

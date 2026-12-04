@@ -1,0 +1,39 @@
+BrewLite CI #47 / CD #10 — trích dòng kết quả thực tế, UTC
+Commit 8d3ff1344cd2fc365979066ddcb8d3cd2c7407d3
+
+ci/10_API - Unit tests.txt
+2026-12-04T10:49:53.3737183Z Test Suites: 28 passed, 28 total
+2026-12-04T10:49:53.3737717Z Tests:       310 passed, 310 total
+
+ci/13_API - PostgreSQL integration (17 tests).txt
+2026-12-04T10:50:14.9409808Z Test Suites: 1 passed, 1 total
+2026-12-04T10:50:14.9410202Z Tests:       17 passed, 17 total
+
+ci/14_Web - Install, Lint, Test & Build.txt
+2026-12-04T10:50:24.6247413Z Test Suites: 2 passed, 2 total
+2026-12-04T10:50:24.6248005Z Tests:       21 passed, 21 total
+
+ci/16_Docker Compose - Build and start demo.txt
+2026-12-04T10:51:23.5768156Z COMPOSE AND HTTP SMOKE PASS
+
+ci/18_Browser - Playwright E2E R3.txt
+2026-12-04T10:52:08.3311091Z PASS menu/detail/cart/reload/mobile width
+2026-12-04T10:52:08.7716240Z PASS guest login/register/cart return/create PENDING
+2026-12-04T10:52:09.7150805Z PASS lost response/replay exact key/402/new key/SUCCESS
+2026-12-04T10:52:30.6698427Z PASS RBAC/history/staff workflow/5s polling/terminal stop
+2026-12-04T10:52:30.6781463Z E2E SMOKE PASS
+
+gate/2_Verify main SHA, CI and Secret Scan.txt
+2026-12-04T10:52:49.2284964Z GATE PASS: 8d3ff1344cd2fc365979066ddcb8d3cd2c7407d3
+
+deploy/6_Deploy exact Git commit to Render and verify API.txt
+2026-12-04T10:55:30.3911693Z RENDER DEPLOY PASS: 8d3ff1344cd2fc365979066ddcb8d3cd2c7407d3
+2026-12-04T10:55:31.9898749Z API HTTPS/health/catalog/CORS PASS
+
+deploy/8_Production HTTPS and browser smoke (read only).txt
+2026-12-04T10:55:43.6031968Z PRODUCTION HTTP SMOKE PASS
+2026-12-04T10:56:22.5458817Z PRODUCTION BROWSER MENU PASS
+2026-12-04T10:56:22.5676304Z PRODUCTION SMOKE PASS: 8d3ff1344cd2fc365979066ddcb8d3cd2c7407d3
+
+GHCR registry digest (from image job):
+sha256:79414524be8342c7a4d047b7275a0c5ae62fedfe7cb401021e5c235123e39ef2

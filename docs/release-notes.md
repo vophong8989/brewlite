@@ -1,6 +1,6 @@
 # Release notes — ứng viên v1.0.0
 
-Trạng thái: dự thảo, chưa tạo tag/release nghiệm thu. Mốc main được rà soát: `c34360636d20992be88b7303ffc990685089604d`, 04/12/2026. SHA phát hành cuối phải được cập nhật sau khi PR tài liệu, deployment diagram và CD được nghiệm thu.
+Trạng thái: ứng viên phát hành, chờ hai thành viên xác nhận và tạo tag/release. Mốc nghiệm thu kỹ thuật: `8d3ff1344cd2fc365979066ddcb8d3cd2c7407d3`, 04/12/2026. Mốc c343606 và f473c2f bên dưới là lịch sử. SHA phát hành cuối xác định khi chốt tag sau CI/CD.
 
 ## Thay đổi chính
 
@@ -41,3 +41,7 @@ Review chéo PR, CI và Secret Scan PASS trên SHA cuối, deploy và smoke PASS
 ## Cập nhật ứng viên sau PR #27 (04/12)
 
 Main `f473c2fad9c15b93f2b18c5274cfbb67a31454ee`: PR #26 chuẩn hóa seed credentials, 9 test mới, dọn file mẫu và Docker runtime; PR #27 đồng bộ UML/tài liệu. CI 348/348, Compose/HTTP và E2E PASS; CD gate/image/deploy/smoke PASS. Digest `sha256:88be3af89a724211347fdcddf91ce4f79fe3cefcf2440cff99a57dc1fce80917`. [Minh chứng bổ sung](verification/final-20261204-followup/README.md). Đây là ứng viên phát hành, chưa tạo tag; SHA của release phải là commit cuối sau PR bàn giao. Credential chưa xoay, rủi ro còn mở; nhóm cần xác nhận review/retro, demo, quyền GV và quyết định chấp nhận rủi ro trước release.
+
+## Nghiệm thu kỹ thuật sau PR #28
+
+CI #47 và Secret Scan #47 PASS; [CD #10](https://github.com/vophong8989/brewlite/actions/runs/47320009118) gate/image/deploy và smoke PASS trên `8d3ff13`. 310 API + 17 integration + 21 web = 348/348; Compose và 4 nhóm E2E PASS riêng. [Minh chứng](verification/final-20261204-release-candidate/README.md). Không cộng dồn test cũ. Credential rotation chưa thực hiện, nhóm cần xác nhận rủi ro, review/retro, demo và quyền GV. Chưa tạo tag/release; không đánh đồng SHA kiểm thử với SHA phát hành cuối.

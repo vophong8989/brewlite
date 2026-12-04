@@ -26,3 +26,7 @@ Ngày 04/12/2026, snapshot main c343606. Tổng hợp audit và minh chứng 04/
 ## Cập nhật minh chứng ngày 04/12 — f473c2f
 
 [Minh chứng bổ sung](verification/final-20261204-followup/README.md): DB external blocked và negative connection ở mức giao thức; API health/menu hoạt động; branch protection và CI/CD có bằng chứng. Không có bằng chứng rotation, nhóm quyết định chưa thực hiện; vẫn khuyến nghị đổi/thu hồi credential. Các mục lịch sử ở trên được giữ để truy vết; negative test và raw log hiện đã bổ sung, không coi là chứng minh an toàn tuyệt đối.
+
+## Cập nhật sau PR #28
+
+[CI #47 / CD #10](verification/final-20261204-release-candidate/README.md) xác nhận gate bao gồm CI và Secret Scan, API HTTPS/health/catalog/CORS và browser menu PASS tại `8d3ff13`. Credential chưa đổi; kết quả smoke không chứng minh credential đã thu hồi. Cảnh báo dependency low/moderate còn tồn tại; không suy ra image không có lỗ hổng.
