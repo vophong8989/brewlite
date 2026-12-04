@@ -533,7 +533,7 @@ const routes: Route[] = [
 export function buildBrewLiteOpenApi(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('BrewLite API')
-    .setDescription('API đặt đồ uống — sandbox V2.4, thanh toán mô phỏng.')
+    .setDescription('API đặt đồ uống BrewLite, thanh toán mô phỏng.')
     .setVersion('1.1')
     .addBearerAuth()
     .build();

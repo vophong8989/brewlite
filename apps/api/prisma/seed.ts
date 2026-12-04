@@ -1,5 +1,6 @@
 import { PrismaClient, Role, Size } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { validateSeedCredentials } from '../src/auth/seed-credentials';
 
 const prisma = new PrismaClient();
 
@@ -132,9 +133,9 @@ const PRODUCTS = [
 async function seedDefaultUsers() {
   const isProd = process.env.NODE_ENV === 'production';
 
-  const staffEmail = process.env.SEED_STAFF_EMAIL || 'staff@brewlite.local';
+  const rawStaffEmail = process.env.SEED_STAFF_EMAIL || 'staff@brewlite.local';
   const staffPassword = process.env.SEED_STAFF_PASSWORD;
-  const managerEmail =
+  const rawManagerEmail =
     process.env.SEED_MANAGER_EMAIL || 'manager@brewlite.local';
   const managerPassword = process.env.SEED_MANAGER_PASSWORD;
 
@@ -150,14 +151,13 @@ async function seedDefaultUsers() {
     );
   }
 
-  if (
-    isProd &&
-    (staffPassword === 'change-me' || managerPassword === 'change-me')
-  ) {
-    throw new Error(
-      'Không được dùng mật khẩu mặc định "change-me" khi seed ở môi trường production.',
-    );
-  }
+  const { staffEmail, managerEmail } = validateSeedCredentials(
+    rawStaffEmail,
+    rawManagerEmail,
+    staffPassword,
+    managerPassword,
+    isProd,
+  );
 
   const [staffHash, managerHash] = await Promise.all([
     bcrypt.hash(staffPassword, 10),

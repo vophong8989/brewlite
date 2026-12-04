@@ -51,8 +51,8 @@ async function main() {
   env.CORS_ORIGIN = 'http://localhost:3000';
   env.BREWLITE_INTEGRATION_ACTIVE = '1';
   env.BREWLITE_INTEGRATION_DOCKER = local ? name : '';
-  env.SEED_STAFF_EMAIL = `integration-staff-${randomUUID()}@example.com`;
-  env.SEED_MANAGER_EMAIL = `integration-manager-${randomUUID()}@example.com`;
+  env.SEED_STAFF_EMAIL = `  Integration-Staff-${randomUUID()}@EXAMPLE.COM  `;
+  env.SEED_MANAGER_EMAIL = `  Integration-Manager-${randomUUID()}@EXAMPLE.COM  `;
   env.SEED_STAFF_PASSWORD = `Test1-${randomUUID()}`;
   env.SEED_MANAGER_PASSWORD = `Test1-${randomUUID()}`;
   if (local) {
