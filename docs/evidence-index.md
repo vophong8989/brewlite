@@ -23,3 +23,7 @@ Mỗi log mới ghi thời điểm, môi trường, SHA, lệnh, kết quả/exi
 ## EV-10 — Final 2A/2B và nghiệm thu bổ sung
 
 [Final follow-up](verification/final-20261204-followup/README.md): main f473c2f, 348 test CI PASS, Compose/E2E, CD/smoke và digest, Project Board, branch protection, Vercel ignored build, DB negative connection. Raw log gốc lưu riêng, trích log và ảnh đã cắt trong repo. Credential chưa đổi; release/demo chưa xác nhận.
+
+## EV-11 — CI #47 / CD #10
+
+[Ứng viên phát hành sau PR #28](verification/final-20261204-release-candidate/README.md): main `8d3ff13`, 348/348, Compose/HTTP, E2E, gate/registry/deploy và production smoke PASS. Có digest mới; raw log lưu riêng. Không gán kết quả cho commit khác.

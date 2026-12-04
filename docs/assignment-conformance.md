@@ -40,3 +40,7 @@ NFR-01 p95 PASS; mobile/PWA local PASS; production PWA chưa xác nhận nguồn
 ## Cập nhật trạng thái minh chứng ngày 04/12 (sau PR #27)
 
 Task 4.1/4.4: Project Board tổng hợp cuối kỳ, branch protection required `ci`, CI full-stack 348 test + Compose/E2E PASS. Task 5.3/5.4: CD f473c2f gate/image/deploy/smoke PASS, có digest, Vercel ignored build, negative connection PostgreSQL và HTTP health/menu. [Minh chứng mới](verification/final-20261204-followup/README.md). Các nhận định thiếu minh chứng tương ứng ở các mốc trước là lịch sử. Credential rotation chưa thực hiện; demo, tag/release, quyền GV và phê duyệt review/retro chưa xác nhận.
+
+## Cập nhật mốc nghiệm thu sau PR #28
+
+[CI #47 / CD #10](verification/final-20261204-release-candidate/README.md) trên `8d3ff13`: CI/Secret Scan, 348 test, Compose, E2E, CD và smoke PASS. Bổ sung chứng cứ Task 4.4 và 5.2–5.4, thay trạng thái thiếu log ở các mốc cũ. Release, demo, quyền GV và xác nhận nhóm vẫn chờ; credential chưa xoay.

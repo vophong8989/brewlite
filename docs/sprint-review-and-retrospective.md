@@ -47,3 +47,7 @@ Sự cố ổ C đầy khiến Docker gián đoạn; dọn dung lượng và ch�
 ## Bổ sung kết quả cuối ngày 04/12
 
 PR #26 và #27 đã merge; CI 348/348, Compose/HTTP và E2E PASS; CD trên f473c2f PASS. Board tổng hợp tiến độ đã tạo, branch protection và Vercel Ignored Build Step có ảnh; kết nối PostgreSQL ngoài bị đóng. [Minh chứng](verification/final-20261204-followup/README.md). Hành động còn mở: rotation credential (chưa thực hiện), demo, quyền GV và tag/release. Bản tổng hợp chờ cả hai thành viên xác nhận, không ghi là biên bản đã duyệt.
+
+## Cập nhật nghiệm thu sau PR #28
+
+CI #47: 348/348, Compose/HTTP và 4 nhóm E2E PASS; CD #10 gate/image/deploy/smoke PASS trên `8d3ff13`. [Minh chứng](verification/final-20261204-release-candidate/README.md). Negative connection và cấu hình DB private đã có ở mốc trước. Credential rotation vẫn mở; không ghi nhận đã đổi. Nội dung Review/Retro này chờ hai thành viên xác nhận; không tự ghi biên bản hoặc ngày họp. Demo, quyền GV và release vẫn chờ xác nhận.
