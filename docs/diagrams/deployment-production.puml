@@ -1,6 +1,6 @@
 @startdot
 digraph Deployment {
- graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.5, ranksep=0.66, fontname="DejaVu Sans", fontsize=20, labelloc=t, label="BrewLite — Deploy-01 | Môi trường triển khai thực tế\nCD #3 · 04/12/2026 · SHA 0b71498", compound=true, newrank=true];
+ graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.5, ranksep=0.66, fontname="DejaVu Sans", fontsize=20, labelloc=t, label="BrewLite — Deploy-01 | Môi trường triển khai thực tế\nCD #6 · 04/12/2026 · SHA c343606", compound=true, newrank=true];
  node [shape=box3d, style=filled, fillcolor="#FFFFFF", color="#344B60", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.12"];
  edge [color="#344B60", fontname="DejaVu Sans", fontsize=10, arrowsize=.7];
  subgraph cluster_local { label="LOCAL / DEV — Compose demo độc lập"; color="#98A8B8"; style="rounded,filled"; fillcolor="#F4F6F8";
@@ -23,12 +23,12 @@ digraph Deployment {
   {rank=same; secrets; cd; ghcr;}
  }
  subgraph cluster_prod {label="PRODUCTION — Vercel + Render (Singapore: API / DB)"; color="#3C8978"; style="rounded,filled"; fillcolor="#F0F9F5";
-  client [label="«device» Khách / nhân viên / quản lý\nBrowser / PWA (cài đặt chưa nghiệm thu)"];
+  client [label="«device» Khách / nhân viên / quản lý\nBrowser / PWA (cài đặt local PASS)"];
   web [label="«node» Vercel CDN / runtime\n«artifact» Next.js prebuilt\nNEXT_PUBLIC_API_URL · public HTTPS\nVercel deployment logs"];
   api [label="«node» Render Web Service (Docker)\n«artifact» NestJS API + Prisma\nGit-backed build theo SHA\nHTTPS 443 → PORT (3001 mặc định)\n/health · runtime/deploy logs"];
   db [label="«node» Render PostgreSQL 16\n«artifact» Schema + 10 bảng\nPersistent storage",shape=cylinder];
   env [label="«artifact» Render environment\nDATABASE_URL · JWT_SECRET\nCORS_ORIGIN · SEED_ON_START\nGiá trị bí mật không công khai",shape=note];
-  risk [label="Kiểm soát DB chưa nghiệm thu\nExternal SQL đã kết nối được\nCần tắt external access và thu hồi credential",shape=note,fillcolor="#FFF4DB",color="#A66E24"];
+  risk [label="External traffic not allowed\nCần hậu kiểm health / external client\nCredential rotation còn mở",shape=note,fillcolor="#FFF4DB",color="#A66E24"];
   client -> web [label="HTTPS 443 / menu"];
   client -> api [label="HTTPS 443 / REST + JWT\nCORS theo origin Web"];
   api -> db [label="PostgreSQL 5432\nInternal URL theo thiết kế"];

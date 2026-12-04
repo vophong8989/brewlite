@@ -1,0 +1,14 @@
+BrewLite - NFR-01 Performance Test
+Environment: Render Production
+Client: Windows PowerShell
+Time: 2026-12-04T12:21:48.8674098+07:00
+API: https://brewlite-api-2ifr.onrender.com/products
+Requests: 20 sequential
+Cold start: excluded by warm-up
+p95 method: nearest rank
+Min: 74.67 ms
+Max: 99.85 ms
+Average: 82.85 ms
+P95: 91.98 ms
+Target: below 500 ms
+Result: PASS
