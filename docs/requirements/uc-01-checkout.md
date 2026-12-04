@@ -1,6 +1,6 @@
 # Đặc tả use-case UC-01: Đặt và thanh toán đơn hàng
 
-**Phiên bản:** 1.1 (dự thảo cập nhật 25/11/2026)
+**Phiên bản:** 1.1 (đối chiếu hiện thực 04/12/2026; chờ review Final 2B)
 **Ngày:** 17/11/2026  
 **Dự án:** BrewLite - Assignment 2  
 **Tạo phẩm:** Task 1.3  
@@ -175,8 +175,8 @@ Mã TC dưới đây là mã gợi ý cho task kiểm thử sau, chưa thay th�
 
 **Điều kiện nghiệm thu UC-01:** Hoàn thành luồng chính và các nhánh lỗi Must; các nhánh gắn FR-10/FR-11 chỉ bắt buộc nếu nhóm quyết định triển khai chức năng Should tương ứng. Kiểm thử phải bảo đảm không tạo đơn khi transaction thất bại, không hoàn kho sau thanh toán FAILED và không xử lý trùng thanh toán.
 
-**Bổ sung 25/11:** Ghi Payment và chuyển trạng thái có điều kiện trong cùng transaction; bảo đảm không có hai Payment SUCCESS trên cùng Order. Key trùng giữa hai user không va chạm. Không coi thay đổi thiết kế đã triển khai; xem [ADR-007](../architecture/adr/007-order-payment-design.md).
+**Bổ sung 25/11:** Ghi Payment và chuyển trạng thái có điều kiện trong cùng transaction; bảo đảm không có hai Payment SUCCESS trên cùng Order. Key trùng giữa hai user không va chạm. Hiện thực đối chiếu service và schema; xem [ADR-007](../architecture/adr/007-order-payment-design.md).
 
-## Đối chiếu sandbox V2.3 — 30/11/2026
+## Đối chiếu hiện thực — 04/12/2026
 
-Luồng MAIN/ALT/EX và mã AC được giữ nguyên. [Sequence](../diagrams/sequence-checkout.puml) ghi khóa Product trước đọc kho và khóa Order trước replay; [API V2.3](../api-contract-v2.3.md) mô tả chính xác 404 không code riêng, 400 thiếu/sai key, hash khi bật/tắt simulate. `expiresAt` tồn tại nhưng EX-12 chưa có lazy expiration; ALT-04 chưa thực thi. Luồng UI và polling vẫn là thiết kế mục tiêu; backend đã kiểm thử local, chưa có chứng cứ E2E.
+Luồng MAIN/ALT/EX và mã AC giữ nguyên. [Sequence](../diagrams/sequence-checkout.puml) ghi khóa Product trước đọc kho, khóa Order trước replay, Payment Service là PaymentsService nội bộ NestJS. [API V2.7](../api-contract-v2.7.md) mô tả 404 không code riêng, 400 thiếu/sai key và hash khi bật/tắt simulate. `expiresAt` tồn tại nhưng EX-12 chưa có lazy expiration; ALT-04 chưa thực thi. UI và polling đã hiện thực, có [E2E local](../verification/frontend-sprint2.md) và [Final 1](../verification/final-20261204/README.md); không suy diễn thành nghiệm thu toàn bộ production.

@@ -1,7 +1,7 @@
 # ADR-007 - Quy tắc dữ liệu, trạng thái và thanh toán Sprint 2
 
 - Ngày: 2026-11-25
-- Trạng thái: Proposed (cần Tài và Phong duyệt; chưa triển khai schema).
+- Trạng thái: Đối chiếu hiện thực 04/12/2026: quyết định MVP đã được triển khai trong schema/service; phê duyệt ADR chính thức vẫn cần Tài và Phong xác nhận.
 - Phạm vi: FR-06, FR-07, FR-09, FR-10 (Should), NFR-02, NFR-03.
 - Nguồn: SRS 6.2–6.8, API Contract mục 4, Class Diagram, ADR-002, ADR-005 và đề xuất nhóm ngày 25/11/2026.
 
@@ -9,7 +9,7 @@
 
 Backend Sprint 1 còn trong giai đoạn hoàn thiện schema/migration. Cần thống nhất dữ liệu và quy tắc trước khi tích hợp các module Sprint 2, giữ nguyên hợp đồng HTTP đã chốt.
 
-## Quyết định đề xuất
+## Quyết định thiết kế (đối chiếu hiện thực; FR-10 chưa triển khai)
 
 1. Idempotency theo người dùng: `Payment.userId` lấy từ JWT đã xác thực, không từ body. Ràng buộc `@@unique([userId, idempotencyKey])`; bỏ unique toàn cục. Thêm quan hệ User/Payment tương ứng trong Prisma. Bảo đảm `Payment.userId` bằng `Order.userId` trong transaction; cân nhắc khóa ngoại kép để DB cũng bảo vệ bất biến này. Kiểm tra quyền sở hữu trước khi trả dữ liệu; tra cứu key theo user. Replay 200/402 trước khi xét trạng thái thanh toán mới; không phát lại dữ liệu của người khác. Cần xử lý cạnh tranh unique key và cập nhật Order có điều kiện để hai key khác nhau không tạo hai thanh toán SUCCESS. Khi cùng key khác hash trả 422.
 2. Lưu `Order.subtotal`, `discountAmount` (default 0), `totalAmount`; server tính lại giá theo danh mục và snapshot. Không có FR-11 thì discount bằng 0. Tiền dùng Int VND không âm, tối đa 2147483647 cho giá trị lưu trữ, kiểm tra cả phép cộng và nhân. Không dùng BigInt trong JSON response.

@@ -1,10 +1,10 @@
 # Đặc tả yêu cầu phần mềm (Software Requirements Specification)
 
-**Phiên bản:** 1.1 (dự thảo cập nhật)
+**Phiên bản:** 1.1 (đối chiếu hiện thực 04/12/2026)
 **Ngày:** 16/11/2026  
 **Dự án:** BrewLite - Ứng dụng đặt đồ uống tại quán cà phê  
 **Tạo phẩm:** Task 1.2 - BrewLite Assignment 2  
-**Trạng thái:** Dự thảo thay đổi v1.1; cần review trước khi hợp nhất. Cập nhật 25/11/2026.
+**Trạng thái:** Cập nhật Final 2B; chờ review hai thành viên, giữ nguyên FR/NFR/AC.
 
 ## 1. Giới thiệu
 
@@ -285,7 +285,7 @@ Backend tính lại giá từ dữ liệu sản phẩm, size, topping; không ti
 3. Key có phạm vi theo user đã xác thực: cùng user/key/body trả kết quả đã lưu, kể cả 402; cùng user/key nhưng body khác trả 422 `IDEMPOTENCY_KEY_REUSED`. Key của user khác độc lập; không phát lại dữ liệu ngoài quyền sở hữu.
 4. Đơn PENDING sau FAILED có thể thử lại bằng key mới. Yêu cầu mới trên đơn không còn PENDING trả 409 `ORDER_NOT_PAYABLE`.
 5. Thiếu key trả 400; đơn không tồn tại hoặc của người khác trả 404; thiếu JWT trả 401; STAFF/MANAGER trả 403.
-6. Khi `PAYMENT_ALLOW_SIMULATE=true`, nhận `simulate=SUCCESS` hoặc `simulate=FAILED`. Khi `false`, bỏ qua `simulate` và mặc định SUCCESS. Bật biến này trong môi trường demo để kiểm thử nhánh thất bại và ghi cấu hình trong README.
+6. Khi `PAYMENT_ALLOW_SIMULATE=true`, nhận `simulate=SUCCESS` hoặc `simulate=FAILED`. Khi `false`, bỏ qua `simulate` và mặc định SUCCESS. Chỉ bật trong demo local để kiểm thử nhánh thất bại; production cấm true và mặc định SUCCESS. Ghi cấu hình trong README.
 7. Lưu Payment.userId lấy từ JWT và bảo đảm khớp Order.userId; unique (userId, idempotencyKey). Tra kết quả đã lưu trong phạm vi chủ đơn trước khi xét trạng thái thanh toán mới. Ghi Payment và chuyển Order có điều kiện trong cùng transaction; hai key khác nhau không được tạo hai Payment SUCCESS cho cùng đơn. Chi tiết hash khi tắt mô phỏng cần hai thành viên chốt (ADR-007).
 
 ### 6.6. Quy tắc trạng thái đơn
@@ -364,6 +364,6 @@ Nếu không triển khai FR-10, chỉ ghi nhận giới hạn RSK-15: đơn PEN
 
 NFR-02 đến NFR-05 triển khai xuyên suốt và bắt buộc hoàn thành trước nghiệm thu. NFR-01 và NFR-06 là Should. Quy tắc ưu tiên Must là FR-01 và FR-03 đến FR-09, không bao gồm FR-02.
 
-## Phụ lục đối chiếu hiện thực sandbox V2.3 — 30/11/2026
+## Phụ lục đối chiếu hiện thực — 04/12/2026
 
-Giữ nguyên các FR/NFR và AC v1.1; đây không phải phê duyệt thay đổi yêu cầu. [API V2.3](../api-contract-v2.3.md) mô tả body lỗi/giới hạn input thực tế; [Traceability](../traceability-matrix.md) và [minh chứng](../verification/sandbox-v2.3/README.md) phân biệt backend local, main và các yêu cầu chưa nghiệm thu. FR-10/11/12/13 chưa thực thi, FR-02 chưa có filter server; FR-04 và giao diện/polling Sprint 2 chưa nghiệm thu. INT-T12 đạt 200/503/200 sau startup, không chứng minh cold start production. Không thay đổi mức ưu tiên hoặc điều kiện nghiệm thu.
+Giữ nguyên FR/NFR và AC v1.1. [API V2.7](../api-contract-v2.7.md), [Traceability](../traceability-matrix.md) và [Final 1](../verification/final-20261204/README.md) phân biệt mã nguồn, test local và production. FR-10/11/12/13 chưa thực thi, FR-02 chỉ lọc phía client; FR-04 và giao diện/polling Sprint 2 đã hiện thực và có E2E local. INT-T12 xác minh API startup khi DB down và recovery trong integration; không chứng minh cold start production. Không thay đổi mức ưu tiên hoặc điều kiện nghiệm thu.

@@ -1,5 +1,5 @@
 @startuml
-title BrewLite — Vòng đời Order (sandbox V2.3)
+title BrewLite — Vòng đời Order (MVP)
 left to right direction
 skinparam shadowing false
 skinparam backgroundColor #FFFFFF
@@ -19,7 +19,7 @@ state "CANCELLED\n(FR-10: Should)" as CANCELLED #FFF2CC
 PENDING -[#A67C00,dashed]-> CANCELLED : Đề xuất: quá hạn\nchưa triển khai
 note bottom of PENDING
   expiresAt = createdAt + 30 phút.
-  V2.3 chưa có lazy expiration;
+  MVP chưa có lazy expiration;
   không hủy thủ công, không hoàn kho.
 end note
 note bottom of READY
@@ -29,6 +29,6 @@ note bottom of READY
 end note
 note bottom of CANCELLED
   Chỉ là trạng thái trong enum/thiết kế;
-  đường nét đứt không khả dụng ở V2.3.
+  đường nét đứt không khả dụng trong MVP.
 end note
 @enduml
