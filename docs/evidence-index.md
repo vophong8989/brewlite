@@ -19,3 +19,7 @@ Không cộng 51 test Sprint 1 hoặc các lần regression lặp lại vào 318
 ## Quy tắc cập nhật
 
 Mỗi log mới ghi thời điểm, môi trường, SHA, lệnh, kết quả/exit code và phạm vi test; lưu bản đã loại bí mật. CD #3 có ảnh tổng quan và từng bước PASS; còn thiếu raw log deploy/smoke và digest. Chỉ tạo release sau nghiệm thu theo [bảng đối chiếu](assignment-conformance.md). Không xóa bản minh chứng cũ khi có bản mới.
+
+## EV-10 — Final 2A/2B và nghiệm thu bổ sung
+
+[Final follow-up](verification/final-20261204-followup/README.md): main f473c2f, 348 test CI PASS, Compose/E2E, CD/smoke và digest, Project Board, branch protection, Vercel ignored build, DB negative connection. Raw log gốc lưu riêng, trích log và ảnh đã cắt trong repo. Credential chưa đổi; release/demo chưa xác nhận.

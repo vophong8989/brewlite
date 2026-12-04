@@ -37,3 +37,7 @@ FR-02 lọc danh mục client, chưa lọc giá. FR-10/11 (Should) và FR-12/13 
 ## Điều kiện tạo tag
 
 Review chéo PR, CI và Secret Scan PASS trên SHA cuối, deploy và smoke PASS, DB private/credential an toàn, URL còn hoạt động, sơ đồ đúng thực tế, demo và báo cáo được nhóm xác nhận. Sau đó mới tạo tag `v1.0.0` và ghi SHA/run URL thật vào release. Hiện chưa xác nhận các điều kiện này đầy đủ.
+
+## Cập nhật ứng viên sau PR #27 (04/12)
+
+Main `f473c2fad9c15b93f2b18c5274cfbb67a31454ee`: PR #26 chuẩn hóa seed credentials, 9 test mới, dọn file mẫu và Docker runtime; PR #27 đồng bộ UML/tài liệu. CI 348/348, Compose/HTTP và E2E PASS; CD gate/image/deploy/smoke PASS. Digest `sha256:88be3af89a724211347fdcddf91ce4f79fe3cefcf2440cff99a57dc1fce80917`. [Minh chứng bổ sung](verification/final-20261204-followup/README.md). Đây là ứng viên phát hành, chưa tạo tag; SHA của release phải là commit cuối sau PR bàn giao. Credential chưa xoay, rủi ro còn mở; nhóm cần xác nhận review/retro, demo, quyền GV và quyết định chấp nhận rủi ro trước release.
