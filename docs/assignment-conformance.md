@@ -36,3 +36,7 @@ Nguồn: đề `Assignment2-BrewLite.pdf`, ver 1.0, mục 3–9; kế hoạch nh
 | Video/demo và Sprint Retrospective | Retro dự thảo, demo/video chưa có minh chứng cuối |
 
 NFR-01 p95 PASS; mobile/PWA local PASS; production PWA chưa xác nhận nguồn. External DB access đã chặn theo dashboard, hậu kiểm/credential còn mở. Audit mới đã vá Critical; rollback chưa diễn tập. CD #6 tự động PASS. [Final 1](verification/final-20261204/README.md). Không thay đổi yêu cầu SRS để làm đẹp kết quả. Quyết định bỏ Should/Could cần hai thành viên thống nhất. [Security audit](security-audit.md) và [minh chứng](evidence-index.md).
+
+## Cập nhật trạng thái minh chứng ngày 04/12 (sau PR #27)
+
+Task 4.1/4.4: Project Board tổng hợp cuối kỳ, branch protection required `ci`, CI full-stack 348 test + Compose/E2E PASS. Task 5.3/5.4: CD f473c2f gate/image/deploy/smoke PASS, có digest, Vercel ignored build, negative connection PostgreSQL và HTTP health/menu. [Minh chứng mới](verification/final-20261204-followup/README.md). Các nhận định thiếu minh chứng tương ứng ở các mốc trước là lịch sử. Credential rotation chưa thực hiện; demo, tag/release, quyền GV và phê duyệt review/retro chưa xác nhận.

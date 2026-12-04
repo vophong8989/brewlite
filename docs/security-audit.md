@@ -22,3 +22,7 @@ Ngày 04/12/2026, snapshot main c343606. Tổng hợp audit và minh chứng 04/
 3. Kiểm tra production env, CORS, HTTPS, JWT, phân quyền và log không có secret. Tắt seed sau bootstrap. Dùng tài khoản demo riêng.
 4. Audit bằng `npm audit` và `npm audit --omit=dev` đã chạy ở từng app sau `npm ci`; lưu log đã lọc, ghi thời điểm và SHA. Audit production dependencies không tương đương scan Docker image. Không tự động nâng cấp breaking version.
 5. Bổ sung raw log CD #6/smoke đã PASS, kiểm tra rollback; cập nhật audit sau khi nhóm thực hiện. Không khẳng định an toàn tuyệt đối hoặc release đạt khi các mục trên chưa xong.
+
+## Cập nhật minh chứng ngày 04/12 — f473c2f
+
+[Minh chứng bổ sung](verification/final-20261204-followup/README.md): DB external blocked và negative connection ở mức giao thức; API health/menu hoạt động; branch protection và CI/CD có bằng chứng. Không có bằng chứng rotation, nhóm quyết định chưa thực hiện; vẫn khuyến nghị đổi/thu hồi credential. Các mục lịch sử ở trên được giữ để truy vết; negative test và raw log hiện đã bổ sung, không coi là chứng minh an toàn tuyệt đối.

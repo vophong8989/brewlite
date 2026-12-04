@@ -1,0 +1,10 @@
+Source: logs_127917040270.zip; excerpts only; target f473c2fad9c15b93f2b18c5274cfbb67a31454ee
+0_ci.txt | 2026-12-04T08:55:55.3190445Z Test Suites: 28 passed, 28 total
+0_ci.txt | 2026-12-04T08:55:55.3190853Z Tests:       310 passed, 310 total
+0_ci.txt | 2026-12-04T08:56:15.2421176Z Test Suites: 1 passed, 1 total
+0_ci.txt | 2026-12-04T08:56:15.2421583Z Tests:       17 passed, 17 total
+0_ci.txt | 2026-12-04T08:56:15.3568025Z INTEGRATION COMPLETE
+0_ci.txt | 2026-12-04T08:56:24.4438628Z Test Suites: 2 passed, 2 total
+0_ci.txt | 2026-12-04T08:56:24.4439222Z Tests:       21 passed, 21 total
+0_ci.txt | 2026-12-04T08:57:23.6793252Z COMPOSE AND HTTP SMOKE PASS
+0_ci.txt | 2026-12-04T08:58:26.4999271Z E2E SMOKE PASS

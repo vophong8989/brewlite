@@ -43,3 +43,7 @@ Sự cố ổ C đầy khiến Docker gián đoạn; dọn dung lượng và ch�
 - Xác nhận phần Must qua [ma trận truy vết](traceability-matrix.md), không đánh dấu phần chưa triển khai là đạt.
 - Tài rà soát báo cáo và minh chứng; Phong review sơ đồ triển khai, bổ sung raw log CD và access control; cả hai nghiệm thu và demo.
 - Nhóm cần xác nhận nội dung review/retro, quyết định phạm vi Should/Could và thời điểm release. Chưa có bằng chứng cuộc họp chính thức hoặc phản hồi giảng viên tại mốc này.
+
+## Bổ sung kết quả cuối ngày 04/12
+
+PR #26 và #27 đã merge; CI 348/348, Compose/HTTP và E2E PASS; CD trên f473c2f PASS. Board tổng hợp tiến độ đã tạo, branch protection và Vercel Ignored Build Step có ảnh; kết nối PostgreSQL ngoài bị đóng. [Minh chứng](verification/final-20261204-followup/README.md). Hành động còn mở: rotation credential (chưa thực hiện), demo, quyền GV và tag/release. Bản tổng hợp chờ cả hai thành viên xác nhận, không ghi là biên bản đã duyệt.
