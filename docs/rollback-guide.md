@@ -1,6 +1,6 @@
 # Hướng dẫn rollback BrewLite
 
-Trạng thái: quy trình dự kiến, chưa diễn tập production. Mục tiêu giữ dữ liệu đơn hàng và khôi phục phiên bản tốt gần nhất.
+Trạng thái: quy trình dự kiến, chưa diễn tập production. CD #3 đã có mốc tốt `0b71498` theo [minh chứng](verification/production-20261204/cd-production.md); trước rollback phải xác minh deploy ID/URL và tính tương thích schema. Không coi bước Recovery instructions bị skipped là đã diễn tập rollback. Mục tiêu giữ dữ liệu đơn hàng và khôi phục phiên bản tốt gần nhất.
 
 1. Tắt repository variable `DEPLOY_ENABLED` (đặt false) để ngăn lần CD mới. Không hủy job đang thay đổi production một cách mù quáng; kiểm tra trạng thái job và Render/Vercel trước. Tạm ngưng thao tác deploy dashboard/merge thay đổi có ảnh hưởng. Nếu lỗi nghiêm trọng, hạn chế người dùng truy cập trong lúc xử lý.
 2. Lưu thời điểm, SHA lỗi, run URL, Render deploy ID, Vercel deployment URL, lỗi health và log đã che secret. Xác định SHA/deploy tốt gần nhất từ các lần smoke PASS. Nếu chưa từng deploy tốt, không có bản rollback sẵn: sửa lỗi bootstrap và triển khai lại qua CI/CD.

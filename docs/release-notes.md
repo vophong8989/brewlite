@@ -17,14 +17,14 @@ Trạng thái: dự thảo, chưa tạo tag/release nghiệm thu. Mốc main đ�
 | Backend Sprint 2 local | 301 regression + 17 PostgreSQL integration = 318/318 |
 | Frontend R3 local | 21/21 Jest, 4 nhóm browser smoke PASS; Compose/HTTP smoke PASS |
 | CI main | #28 Success ở cfe33b6 |
-| CD | #1 gate/image PASS, deploy skipped |
+| CD | #1 deploy skipped (lịch sử); [#3](verification/production-20261204/cd-production.md) gate/image/deploy và smoke PASS, main 0b71498 |
 | Production | 10 bảng, 3 migration hoàn tất, 9 sản phẩm; snapshot cuối 3 đơn COMPLETED và 3 payment SUCCESS; lịch sử và staff queue có ảnh |
 
 [Danh mục minh chứng](evidence-index.md) · [Chi tiết production](verification/production-20261204/README.md).
 
 ## Giới hạn đã biết
 
-FR-02 lọc danh mục client, chưa lọc giá. FR-10/11 (Should) và FR-12/13 (Could) chưa triển khai; PENDING bỏ dở giữ tồn kho. Chưa có idempotency cho tạo đơn. Thanh toán chỉ mô phỏng. Chưa xác nhận PWA cài đặt, p95, CD deploy tự động, rollback production, DB không public trực tiếp và xử lý credential đã lộ. Render free có cold start; không cam kết uptime. Không suy ra mọi AC đạt từ số test.
+FR-02 lọc danh mục client, chưa lọc giá. FR-10/11 (Should) và FR-12/13 (Could) chưa triển khai; PENDING bỏ dở giữ tồn kho. Chưa có idempotency cho tạo đơn. Thanh toán chỉ mô phỏng. Chưa xác nhận PWA cài đặt, p95, lần CD tự kích hoạt sau CI, rollback production, DB không public trực tiếp và xử lý credential đã lộ. Render free có cold start; không cam kết uptime. Không suy ra mọi AC đạt từ số test.
 
 ## Nâng cấp, vận hành và rollback
 

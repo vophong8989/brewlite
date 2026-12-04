@@ -1,0 +1,47 @@
+@startdot
+digraph Deployment {
+ graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.5, ranksep=0.66, fontname="DejaVu Sans", fontsize=20, labelloc=t, label="BrewLite — Deploy-01 | Môi trường triển khai thực tế\nCD #3 · 04/12/2026 · SHA 0b71498", compound=true, newrank=true];
+ node [shape=box3d, style=filled, fillcolor="#FFFFFF", color="#344B60", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.12"];
+ edge [color="#344B60", fontname="DejaVu Sans", fontsize=10, arrowsize=.7];
+ subgraph cluster_local { label="LOCAL / DEV — Compose demo độc lập"; color="#98A8B8"; style="rounded,filled"; fillcolor="#F4F6F8";
+  dev [label="«device» Máy phát triển\nGit / Docker Desktop"];
+  compose [label="«executionEnvironment» Docker Compose\nweb :3000 | api :3001 | db :5432 nội bộ\nvolume demo-data | .env.demo"];
+  dev -> compose [label="build / test"];
+ }
+ subgraph cluster_ci {label="CI/CD — GitHub"; color="#7597BA"; style="rounded,filled"; fillcolor="#EEF5FC";
+  repo [label="«artifact» Repository main\napps/web · apps/api · docs",shape=note];
+  ci [label="«executionEnvironment» GitHub Actions\nCI + Secret Scan\nunit / integration / E2E / build"];
+  cd [label="«executionEnvironment» CD runner Ubuntu 24.04\ngate SHA → image → deploy\nNode 22 · CLI pin 68.5.0 (nhóm chọn)"];
+  secrets [label="«artifact» Variables / Secrets\nDEPLOY_ENABLED · origin · IDs\nRENDER_API_KEY · VERCEL_TOKEN\nGITHUB_TOKEN (GHCR)",shape=note];
+  ghcr [label="«node» GHCR\n«artifact» API image sha-<SHA>\nPhân phối / tham chiếu rollback"];
+  smoke [label="«artifact» Smoke chỉ đọc\nHTTPS · health · catalog · CORS\nChromium 375 px · log Actions",shape=note];
+  repo -> ci [label="push main"];
+  ci -> cd [label="CI + scan PASS / gate SHA"];
+  secrets -> cd [style=dashed,label="inject"];
+  cd -> ghcr [label="build / push HTTPS 443",style=dashed];
+  cd -> smoke [label="sau deploy",style=dashed];
+  {rank=same; secrets; cd; ghcr;}
+ }
+ subgraph cluster_prod {label="PRODUCTION — Vercel + Render (Singapore: API / DB)"; color="#3C8978"; style="rounded,filled"; fillcolor="#F0F9F5";
+  client [label="«device» Khách / nhân viên / quản lý\nBrowser / PWA (cài đặt chưa nghiệm thu)"];
+  web [label="«node» Vercel CDN / runtime\n«artifact» Next.js prebuilt\nNEXT_PUBLIC_API_URL · public HTTPS\nVercel deployment logs"];
+  api [label="«node» Render Web Service (Docker)\n«artifact» NestJS API + Prisma\nGit-backed build theo SHA\nHTTPS 443 → PORT (3001 mặc định)\n/health · runtime/deploy logs"];
+  db [label="«node» Render PostgreSQL 16\n«artifact» Schema + 10 bảng\nPersistent storage",shape=cylinder];
+  env [label="«artifact» Render environment\nDATABASE_URL · JWT_SECRET\nCORS_ORIGIN · SEED_ON_START\nGiá trị bí mật không công khai",shape=note];
+  risk [label="Kiểm soát DB chưa nghiệm thu\nExternal SQL đã kết nối được\nCần tắt external access và thu hồi credential",shape=note,fillcolor="#FFF4DB",color="#A66E24"];
+  client -> web [label="HTTPS 443 / menu"];
+  client -> api [label="HTTPS 443 / REST + JWT\nCORS theo origin Web"];
+  api -> db [label="PostgreSQL 5432\nInternal URL theo thiết kế"];
+  env -> api [style=dashed,label="inject"];
+  db -> risk [style=dotted,arrowhead=none];
+  {rank=same; client; web;}
+  {rank=same; env; api;}
+ }
+ dev -> repo [label="push / PR",style=dashed];
+ cd -> api [label="1. Render API HTTPS 443\ncommitId = SHA; chờ live + verify API",style=dashed];
+ repo -> api [label="checkout / build đúng SHA",style=dashed,constraint=false];
+ cd -> web [label="2. Vercel CLI prebuilt prod\nHTTPS 443",style=dashed];
+ smoke -> api [label="GET /health, /products\nCORS",style=dashed];
+ smoke -> web [label="3. GET /menu + browser",style=dashed];
+}
+@enddot

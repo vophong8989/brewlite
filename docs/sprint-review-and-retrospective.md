@@ -20,7 +20,7 @@ Tổng hợp tiến độ đến 04/12/2026 từ tài liệu, mã nguồn và k�
 | Local test | 318 backend + 21 web; E2E R3 4 nhóm PASS |
 | CI full stack | PR #19 và CI #28 thành công |
 | Production bootstrap | Render Live, Vercel Ready, PostgreSQL Available; SQL/ảnh nghiệp vụ đã lưu |
-| CD production | Gate/image PASS; deploy chưa chạy |
+| CD production | CD #3 gate/image/deploy và smoke PASS; kích hoạt thủ công |
 | Backlog mở rộng | FR-02 một phần, FR-10..13 chưa hoàn thành |
 | Bàn giao | Đang hoàn thiện: deployment diagram, bảo mật, release/tag, demo, tài liệu và minh chứng cuối |
 
@@ -33,11 +33,11 @@ Tổng hợp tiến độ đến 04/12/2026 từ tài liệu, mã nguồn và k�
 | Giữ migration/seed Sprint 1 khi tích hợp V2.7; test regression và integration riêng | Wrapper PowerShell làm mất tham số `--local` | Tài: ghi lệnh Node trực tiếp trong README, lưu exit code |
 | Test DB riêng và concurrency | Rủi ro stock bị giữ ở PENDING bỏ dở | Tài + Phong: ghi rõ giới hạn; quyết định FR-10 sau khi chốt Must |
 | E2E R3 sửa selector mà không sửa nghiệp vụ | Locator trùng label và timeout; runner Ubuntu không tương thích Playwright | Phong: pin runner/Playwright, giữ locator ổn định, lưu log đỏ/xanh |
-| CI gate kiểm tra SHA, Secret Scan, registry | Deploy skipped do cấu hình chưa bật | Phong: cấu hình đúng biến/secrets, kiểm tra full CD và smoke |
+| CI gate kiểm tra SHA, Secret Scan, registry | Deploy skipped do cấu hình chưa bật | Phong: đã chạy CD #3 và smoke PASS; lưu log, xác minh trigger tự động nếu cần |
 | Có ảnh và SQL production | Minh chứng ban đầu chưa được lưu; credential DB đã lộ và external access mở khi kiểm tra | Cả nhóm: lưu evidence theo mốc, đổi credential, hạn chế DB external access, không gửi secret |
 
 ## Kết thúc sprint và chốt nhóm
 
 - Xác nhận phần Must qua [ma trận truy vết](traceability-matrix.md), không đánh dấu phần chưa triển khai là đạt.
-- Tài rà soát báo cáo và minh chứng; Phong hoàn thiện CD, sơ đồ triển khai, access control; cả hai nghiệm thu và demo.
+- Tài rà soát báo cáo và minh chứng; Phong review sơ đồ triển khai, bổ sung raw log CD và access control; cả hai nghiệm thu và demo.
 - Nhóm cần xác nhận nội dung review/retro, quyết định phạm vi Should/Could và thời điểm release. Chưa có bằng chứng cuộc họp chính thức hoặc phản hồi giảng viên tại mốc này.

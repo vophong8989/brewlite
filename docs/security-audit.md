@@ -8,7 +8,7 @@ Ngày 04/12/2026, snapshot main cfe33b6. Rà soát tài liệu/code và minh ch�
 | Validate, giá server, transaction, idempotency | [Orders](../apps/api/src/orders), [Payments](../apps/api/src/payments), integration local PASS |
 | Header, rate limit, production config | [HTTP security](../apps/api/src/common/security/http-security.ts), [JWT config](../apps/api/src/auth/jwt-config.ts); proxy/production cần xác minh |
 | Secret Scan | [Workflow](../.github/workflows/secret-scan.yml), CI gate #1 PASS; không đảm bảo mọi secret từng lộ ngoài Git được thu hồi |
-| HTTPS / TLS | Ảnh web HTTPS và SQL TLS 1.3; cần kiểm tra HTTPS/CORS/API qua smoke production |
+| HTTPS / TLS | Ảnh web HTTPS và SQL TLS 1.3; CD #3 xác nhận HTTPS/CORS/API smoke PASS; [minh chứng](verification/production-20261204/cd-production.md) |
 | DB không public trực tiếp | Chưa đạt điều kiện nghiệm thu: Docker psql từ ngoài Render kết nối thành công. Không biết allowlist hiện tại; cần tắt external access hoặc giới hạn theo kiến trúc và xác minh từ ngoài bị từ chối |
 | Credential database | Đã xuất hiện trong transcript kiểm tra; chưa có bằng chứng đổi/thu hồi. Mức ưu tiên cao; không đưa transcript gốc vào Git |
 | Dependency audit | Audit backend lịch sử Phase6C R2 (30/11): all 12 (1 low, 11 moderate, 0 high/critical), production 6 moderate; cần chạy lại cả web/API trên SHA phát hành, ghi mức độ và hướng xử lý, không dùng npm audit fix --force |
@@ -21,4 +21,4 @@ Ngày 04/12/2026, snapshot main cfe33b6. Rà soát tài liệu/code và minh ch�
 2. Tắt kết nối DB trực tiếp từ Internet, chỉ giữ kết nối cần thiết; xác nhận external client không truy cập được và API vẫn hoạt động. Chụp access control đã che thông tin.
 3. Kiểm tra production env, CORS, HTTPS, JWT, phân quyền và log không có secret. Tắt seed sau bootstrap. Dùng tài khoản demo riêng.
 4. Chạy `npm audit --json` và `npm audit --omit=dev --json` ở từng app sau `npm ci`; lưu báo cáo đã lọc, ghi thời điểm và SHA. Audit production dependencies không tương đương scan Docker image. Không tự động nâng cấp breaking version.
-5. Lưu minh chứng CD/smoke, kiểm tra rollback; cập nhật audit sau khi nhóm thực hiện. Không khẳng định an toàn tuyệt đối hoặc release đạt khi các mục trên chưa xong.
+5. Bổ sung raw log CD/smoke đã PASS, kiểm tra rollback; cập nhật audit sau khi nhóm thực hiện. Không khẳng định an toàn tuyệt đối hoặc release đạt khi các mục trên chưa xong.

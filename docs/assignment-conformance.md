@@ -11,14 +11,14 @@ Nguồn: đề `Assignment2-BrewLite.pdf`, ver 1.0, mục 3–9; kế hoạch nh
 | 2.2 | Sequence checkout, JWT, transaction, alt, idempotency | [Sequence](diagrams/sequence-checkout.puml), [SVG](diagrams/sequence-checkout.svg) | Có tạo phẩm |
 | 2.3 | Domain class, multiplicity, enum, Promotion/LoyaltyTransaction | [Class](diagrams/class-domain.puml), [SVG](diagrams/class-domain.svg) | Có mô hình, phần mở rộng chưa có code |
 | 3.1 | C4/layer, ADR, logging, health, config, trade-off | [Architecture](architecture/architecture.md), [ADR](architecture/adr) | Có tạo phẩm |
-| 3.2 | Deployment UML đúng hạ tầng thực tế, source + render | [Deployment guide](deployment.md) | Thiếu deployment diagram trên snapshot main; cần Phong bổ sung |
+| 3.2 | Deployment UML đúng hạ tầng thực tế, source + render | [Deploy-01](diagrams/deployment-production.puml), [SVG](diagrams/deployment-production.svg), [truy vết](diagrams/deployment-production.md) | Đã soạn theo CD #3, chờ review/merge |
 | 4.1 | Monorepo, PR, backlog, branch protection, DoD | [Backlog](backlog.md), [CONTRIBUTING](../CONTRIBUTING.md), [.env.example](../.env.example) | Có repo; cần lưu board và xác minh branch protection hiện tại |
 | 4.2 | Quản lý tài liệu qua commit/PR | [Traceability](traceability-matrix.md) và lịch sử PR | Có tạo phẩm; xác minh thứ tự merge task và quyền truy cập |
 | 4.3 | GET products/detail, menu mobile-first, seed, unit test | [Products](../apps/api/src/products), [Menu](../apps/web/src/app/menu/page.tsx), [Evidence](evidence-index.md) | Local Sprint 1 51/51, PR #16 merge |
 | 4.4 | CI install/lint/test/build, PR lỗi bị chặn, ảnh pass/fail | [CI](../.github/workflows/ci.yml), [minh chứng](continuous-integration/README.md) | CI #28 Success; ảnh lịch sử; lưu log chi tiết và kiểm tra required checks |
 | 5.1 | MVP hoàn chỉnh checkout, xác thực, mock payment, tracking, lỗi | [API](api-contract-v2.7.md), [R3](verification/frontend-sprint2.md) | Có luồng Must, local PASS; FR mở rộng chưa hoàn thiện |
 | 5.2 | Unit, integration, E2E, migration/seed, Compose, health | [Integration](../apps/api/test/integration/brewlite.integration.cjs), [E2E](../tests/e2e/smoke.cjs), [Compose](../compose.yaml) | Local PASS; tên file compose.yaml tương đương về chức năng docker-compose.yml trong đề, cần xác nhận nếu chấm tên file cứng |
-| 5.3 | Quality gate, image tag/registry, deploy qua secret, migration an toàn, smoke, rollback | [CD](../.github/workflows/cd.yml), [Rollback](rollback-guide.md) | Gate/image PASS, deploy skipped; chưa nghiệm thu đủ |
+| 5.3 | Quality gate, image tag/registry, deploy qua secret, migration an toàn, smoke, rollback | [CD](../.github/workflows/cd.yml), [Rollback](rollback-guide.md) | CD #3 gate/image/deploy và smoke PASS (kích hoạt thủ công); rollback chưa diễn tập |
 | 5.4 | HTTPS web/API/health, DB private, secret, README, release/tag, demo, review/retro | [Production](verification/production-20261204/README.md), [README](../README.md), [Release notes](release-notes.md), [Review/Retro](sprint-review-and-retrospective.md) | Production đã bootstrap; external access đã dùng khi test, credential cần xử lý; chưa có tag/demo cuối; cần kiểm tra URL lúc chấm |
 
 ## Checklist nộp theo mục 9.1
@@ -27,12 +27,12 @@ Nguồn: đề `Assignment2-BrewLite.pdf`, ver 1.0, mục 3–9; kế hoạch nh
 |---|---|
 | Link repository, quyền giảng viên | Có [repo](https://github.com/vophong8989/brewlite); quyền chấm cần xác nhận |
 | SRS, UC, traceability | Có, cập nhật minh chứng production |
-| Activity, sequence, class, deployment | Ba sơ đồ đầu có; deployment còn thiếu |
+| Activity, sequence, class, deployment | Có 4 loại sơ đồ; deployment mới chờ review |
 | Source FE/BE/migrations | Có |
 | Unit/integration/E2E | Có, log local PASS |
-| CI/CD thành công | CI PASS, CD deploy chưa PASS |
+| CI/CD thành công | CI PASS, CD #3 deploy/smoke PASS; lưu raw log |
 | URL production/API/health | Có URL đã ghi nhận; kiểm tra lại lúc chấm |
 | Release notes, README, rollback | Tài liệu có trong gói dự thảo; tag chưa xác nhận |
 | Video/demo và Sprint Retrospective | Retro dự thảo, demo/video chưa có minh chứng cuối |
 
-NFR cần bổ sung: p95, kiểm tra PWA cài đặt, external DB access, security audit hiện tại và smoke/rollback. Không thay đổi yêu cầu SRS để làm đẹp kết quả. Quyết định bỏ Should/Could cần hai thành viên thống nhất. [Security audit](security-audit.md) và [minh chứng](evidence-index.md).
+NFR cần bổ sung: p95, kiểm tra PWA cài đặt, external DB access, security audit hiện tại và rollback; CD smoke đã PASS. Không thay đổi yêu cầu SRS để làm đẹp kết quả. Quyết định bỏ Should/Could cần hai thành viên thống nhất. [Security audit](security-audit.md) và [minh chứng](evidence-index.md).
