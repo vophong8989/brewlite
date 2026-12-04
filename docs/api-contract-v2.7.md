@@ -4,7 +4,7 @@ Bản đối chiếu 01/12/2026 cho PR Sprint 2, bổ sung [API Contract thiết
 
 ## Quy ước
 
-JWT HS256 Bearer; role hiện tại đọc DB theo sub, không tin role cũ trong token. UUID chuỗi, Orders/Payments/Staff chuẩn hóa lowercase; Products pipe kiểm tra regex nhưng chưa lowercase. VND integer 0..2147483647; thời gian ISO UTC. Request parser strict, không chấp nhận trường lạ; body không tin userId/giá từ client. Error thông thường `{statusCode,error,message,code?}`; code có thể vắng. Health có body riêng. OpenAPI được tạo ngoài production tại `/api-docs` và `/api-docs-json`; tắt ở production.
+JWT HS256 Bearer; role hiện tại đọc DB theo sub, không tin role cũ trong token. UUID chuỗi, Orders/Payments/Staff chuẩn hóa lowercase; Products pipe kiểm tra regex và chuẩn hóa lowercase. VND integer 0..2147483647; thời gian ISO UTC. Request parser strict, không chấp nhận trường lạ; body không tin userId/giá từ client. Error thông thường `{statusCode,error,message,code?}`; code có thể vắng. Health có body riêng. OpenAPI được tạo ngoài production tại `/api-docs` và `/api-docs-json`; tắt ở production.
 
 ## Endpoint đang có
 
@@ -39,8 +39,8 @@ JWT HS256 Bearer; role hiện tại đọc DB theo sub, không tin role cũ tron
 - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`; auth/orders/payments/staff orders có `Cache-Control: no-store`.
 - Production từ chối JWT secret yếu/mẫu, CORS không cụ thể và PAYMENT_ALLOW_SIMULATE=true. Tắt lựa chọn simulate không biến mock payment thành thanh toán thật.
 
-## Chưa triển khai / chờ duyệt
+## Giới hạn của snapshot V2.7 và cập nhật 04/12/2026
 
-FR-02, FR-10/11/12/13 chưa triển khai tại backend V2.7; FR-04 và polling/màn hình thanh toán là công việc frontend. Chưa thay đổi ORDER_NOT_FOUND hoặc quy tắc hash; cần review chung nếu muốn điều chỉnh. OpenAPI schema mô tả enum simulate hợp lệ; runtime ignore mọi giá trị khi tắt, đây là khác biệt cần ghi chú chứ không sửa nghiệp vụ ở Phase 5. Không khẳng định production/CI đã đạt.
+FR-02, FR-10/11/12/13 chưa triển khai tại backend V2.7; FR-04 và polling/màn hình thanh toán đã hiện thực frontend Sprint 2; xem [minh chứng E2E](verification/frontend-sprint2.md). Chưa thay đổi ORDER_NOT_FOUND hoặc quy tắc hash; cần review chung nếu muốn điều chỉnh. OpenAPI schema mô tả enum simulate hợp lệ; runtime ignore mọi giá trị khi tắt, đây là khác biệt cần ghi chú chứ không sửa nghiệp vụ ở Phase 5. Snapshot V2.7 không tự chứng minh production/CI; xem [Final 1](verification/final-20261204/README.md) cho mốc mới hơn.
 
 [OpenAPI source V2.7](../apps/api/src/openapi/brewlite-openapi.ts) · [Minh chứng tích hợp](verification/integrated-v2.7/README.md). JSON V2.3 là lịch sử, không phải OpenAPI export V2.7.

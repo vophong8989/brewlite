@@ -1,6 +1,6 @@
 @startuml
-' BrewLite UC-01 — candidate 1.2, V2.3 sandbox / 30-11-2026
-' UI is target design, not integrated frontend evidence.
+' BrewLite UC-01 — đối chiếu main 2d896ee, 04/12/2026
+' Payment Service là PaymentsService nội bộ NestJS; DB là transaction của service.
 title BrewLite — UC-01: Đặt đơn và thanh toán
 hide footbox
 autonumber
@@ -16,8 +16,9 @@ skinparam sequence {
   GroupBackgroundColor #F8FAFC
 }
 actor Customer as C
-participant "Next.js UI\n(thiết kế mục tiêu)" as UI
+participant "Next.js UI" as UI
 participant "NestJS API" as API
+participant "Payment Service\n(PaymentsService nội bộ)" as PS
 database "PostgreSQL" as DB
 C -> UI : Xác nhận giỏ hàng
 UI -> API : POST /orders\nBearer JWT; items[]
@@ -78,44 +79,46 @@ opt Chỉ khi tạo đơn thành công
     else Key/body sai (EX-07)
       API --> UI : 400 VALIDATION_ERROR
     else Hợp lệ
-      API -> API : Chuẩn hóa input, tính SHA-256 requestHash
+      API -> PS : pay(userId, key, input đã validate)
+      PS -> PS : Tính SHA-256 requestHash
       group Thanh toán — một transaction Read Committed
-        API -> DB : BEGIN
-        API -> DB : SELECT Order WHERE id AND userId FOR UPDATE
+        PS -> DB : BEGIN
+        PS -> DB : SELECT Order WHERE id AND userId FOR UPDATE
         alt Đơn không tồn tại hoặc không đúng chủ (EX-10)
-          API -> DB : ROLLBACK
-          API --> UI : 404 (không có code riêng)
+          PS -> DB : ROLLBACK
+          PS --> API : NotFoundException (HTTP 404)
         else Đúng chủ
-          API -> DB : Đọc Payment theo (userId, key)
+          PS -> DB : Đọc Payment theo (userId, key)
           alt Cùng hash (ALT-03)
-            API -> DB : COMMIT (chỉ đọc)
-            API --> UI : Replay đúng status/body 200 hoặc 402
+            PS -> DB : COMMIT (chỉ đọc)
+            PS --> API : Replay đúng status/body 200 hoặc 402
           else Khác hash (EX-08)
-            API -> DB : ROLLBACK
-            API --> UI : 422 IDEMPOTENCY_KEY_REUSED
+            PS -> DB : ROLLBACK
+            PS --> API : DomainError IDEMPOTENCY_KEY_REUSED (422)
           else Key mới
-            API -> API : Kiểm tra Order PENDING
+            PS -> PS : Kiểm tra Order PENDING
             alt Không còn PENDING (EX-09)
-              API -> DB : ROLLBACK
-              API --> UI : 409 ORDER_NOT_PAYABLE
+              PS -> DB : ROLLBACK
+              PS --> API : DomainError ORDER_NOT_PAYABLE (409)
             else PENDING
-              API -> API : Mô phỏng thanh toán nội bộ\n(không gọi cổng ngân hàng)
+              PS -> PS : Mô phỏng thanh toán nội bộ\n(không gọi cổng ngân hàng)
               alt SUCCESS
-                API -> DB : UPDATE Order PENDING -> PAID có điều kiện
-                API -> DB : INSERT Payment SUCCESS + response/key/hash
-                API -> DB : COMMIT
-                API --> UI : 200 SUCCESS, orderStatus=PAID
+                PS -> DB : UPDATE Order PENDING -> PAID có điều kiện
+                PS -> DB : INSERT Payment SUCCESS + response/key/hash
+                PS -> DB : COMMIT
+                PS --> API : 200 SUCCESS, orderStatus=PAID
               else FAILED (EX-06, ALT-02)
-                API -> DB : INSERT Payment FAILED + response/key/hash
-                API -> DB : COMMIT; giữ PENDING
-                API --> UI : 402 PAYMENT_DECLINED
+                PS -> DB : INSERT Payment FAILED + response/key/hash
+                PS -> DB : COMMIT; giữ PENDING
+                PS --> API : Kết quả lưu 402 PAYMENT_DECLINED
               end
             end
           end
         end
       end
+      API --> UI : HTTP status/body từ service hoặc exception filter
     end
-    note over API,DB
+    note over PS,DB
       Nếu INSERT gặp P2002: rollback transaction đầu,
       thực thi lại toàn bộ transaction một lần; đọc key thắng.
       Không trả thành công trước COMMIT.

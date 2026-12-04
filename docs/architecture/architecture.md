@@ -1,6 +1,6 @@
 # Kiến trúc phần mềm BrewLite
 
-**Phiên bản:** 1.1 (dự thảo cập nhật 25/11/2026)
+**Phiên bản:** 1.1 (đối chiếu hiện thực 04/12/2026; chờ review Final 2B)
 **Ngày:** 18/11/2026  
 **Phạm vi:** Task 3.1, Assignment 2  
 **Nguồn:** `docs/requirements/srs.md`, `context-and-scope.md`, `class-domain.puml`, `sequence-checkout.puml`, kế hoạch nhóm v3.
@@ -27,7 +27,7 @@ Tệp nguồn: [`c4-container.puml`](../diagrams/c4-container.puml).
 
 Trong Level 2, Browser/PWA **tải frontend** từ ARCH-WEB (Vercel), rồi trực tiếp **gọi REST API** ARCH-API (Render); ARCH-API kết nối ARCH-DB nội bộ. ARCH-PAY chỉ là module trong ARCH-API, không phải container riêng. ARCH-CI/ARCH-REG là hạ tầng hỗ trợ build/deploy, không thuộc runtime.
 
-Sơ đồ triển khai production thuộc **Task 3.2**: `deployment-production.puml` (TBD trên main). Tài liệu này chỉ tham chiếu sơ đồ do thành viên phụ trách Task 3.2 quản lý.
+Sơ đồ triển khai production thuộc **Task 3.2**: [`deployment-production.puml`](../diagrams/deployment-production.puml) (đã merge PR #22). Tài liệu này chỉ tham chiếu sơ đồ do thành viên phụ trách Task 3.2 quản lý.
 
 Các thành phần có mã truy vết:
 
@@ -35,10 +35,10 @@ Các thành phần có mã truy vết:
 |---|---|---|---|
 | ARCH-WEB | Next.js Web/PWA | Next.js trên Vercel phục vụ ứng dụng; Browser/PWA chạy trên thiết bị người dùng | Vercel phục vụ frontend qua HTTPS 443; Browser/PWA gọi trực tiếp ARCH-API bằng HTTPS 443, JWT Bearer, CORS |
 | ARCH-API | NestJS modular monolith | Docker trên Render Web Service | Browser/PWA gọi REST trực tiếp; không có global prefix; PORT từ môi trường |
-| ARCH-DB | PostgreSQL | Render Postgres, Internal URL | ARCH-API kết nối nội bộ 5432; không bật External access |
+| ARCH-DB | PostgreSQL | Render Postgres, Internal URL | ARCH-API kết nối nội bộ 5432; External access đã chặn theo dashboard; hậu kiểm còn mở |
 | ARCH-PAY | Payment Service mô phỏng | Module nội bộ ARCH-API | Lời gọi nội bộ, không phải HTTP service riêng |
 | ARCH-CI | GitHub Actions | GitHub-hosted runner | CI/CD, GHCR, Render API theo SHA và Vercel CLI |
-| ARCH-REG | GHCR | GitHub Container Registry | Lưu image API theo semver và SHA |
+| ARCH-REG | GHCR | GitHub Container Registry | Lưu image API theo SHA; semver chưa phát hành |
 
 ## 4. Bảng module Level 3 của NestJS API
 
@@ -63,20 +63,20 @@ Frontend được Vercel phục vụ qua HTTPS nhưng **Browser/PWA của ngư�
 
 ## 5. Dữ liệu, transaction và migration
 
-**Đối chiếu sandbox V2.3:** [ADR-007 bổ sung](adr/007-sandbox-v2.3-addendum.md) mô tả lock, isolation, retry, kiểm thử và giới hạn triển khai. Kiến trúc production bên dưới là mục tiêu, chưa xác nhận triển khai.
+**Đối chiếu sandbox V2.3:** [ADR-007 bổ sung](adr/007-sandbox-v2.3-addendum.md) mô tả lock, isolation, retry, kiểm thử và giới hạn triển khai. Đây là nguồn lịch sử; trạng thái production xem Deploy-01 và Final 1.
 
 - Prisma là ORM theo D1 (ADR-002). `prisma migrate deploy` áp dụng migration đã commit trong môi trường production, không dùng `migrate dev` hoặc `migrate reset` ở production.
-- `POST /orders`: validate JWT/role và body; kiểm tra sản phẩm/tồn kho; server tính lại giá VND nguyên; một `$transaction` tạo Order PENDING, OrderItem và trừ stock theo Product. Sandbox dùng Read Committed, khóa Product theo ID trước đọc tồn kho/giá, cập nhật có điều kiện; retry P2034 tối đa 3 lần thực thi. Thiếu hàng rollback, HTTP 409 OUT_OF_STOCK, không tạo đơn.
+- `POST /orders`: validate JWT/role và body; kiểm tra sản phẩm/tồn kho; server tính lại giá VND nguyên; một `$transaction` tạo Order PENDING, OrderItem và trừ stock theo Product. Hiện thực dùng Read Committed, khóa Product theo ID trước đọc tồn kho/giá, cập nhật có điều kiện; retry P2034 tối đa 3 lần thực thi. Thiếu hàng rollback, HTTP 409 OUT_OF_STOCK, không tạo đơn.
 - `POST /payments`: trong transaction Read Committed khóa Order đúng chủ rồi tra `(userId, idempotencyKey)` + requestHash trước trạng thái PENDING; cùng user/key/body trả nguyên kết quả cũ (kể cả 402); cùng user/key khác body trả 422. Không lấy userId từ body. Cập nhật trạng thái có điều kiện để không tạo hai SUCCESS cho một Order. Ghi Payment và cập nhật Order cùng transaction: SUCCESS chuyển PAID, FAILED giữ PENDING và **không hoàn kho**. `PAYMENT_ALLOW_SIMULATE=false` bỏ qua simulate và mặc định SUCCESS.
 - Nếu triển khai FR-10, lazy expiration ở GET /orders, GET /orders/:id, POST /payments; cập nhật có điều kiện và hoàn kho đúng một lần trong transaction. Seed tạo STAFF/MANAGER từ biến môi trường, không commit password.
-- DB production không mở truy cập public; Neon free chỉ là phương án dự phòng đổi `DATABASE_URL`, cần chạy migration/seed có chủ đích.
+- Dashboard đã chặn truy cập ngoài DB production; hậu kiểm và đổi credential chưa xác nhận; Neon free chỉ là phương án dự phòng đổi `DATABASE_URL`, cần chạy migration/seed có chủ đích.
 
 ## 6. Quan tâm cắt ngang
 
 | Chủ đề | Quyết định | Kiểm chứng |
 |---|---|---|
 | Auth | `@nestjs/jwt` + Passport, bcrypt; JWT HS256 payload `sub`, `role`, `iat`, `exp`; hạn 1 giờ, không refresh token; client gửi Bearer; guard kiểm tra role DB hiện tại | 401 thiếu/hết JWT, 403 sai role; 404 với đơn người khác |
-| Validation | `class-validator` và logic domain ở backend, UI kiểm tra trước; email, password, name, quantity, size, note theo SRS | HTTP 400 VALIDATION_ERROR |
+| Validation | Strict parser TypeScript và logic domain ở backend, UI kiểm tra trước; email, password, name, quantity, size, note theo SRS | HTTP 400 VALIDATION_ERROR |
 | Error | Exception filter trả `{statusCode,error,message,code}` | Test contract cho các code đã chốt; không tự đặt code chưa có |
 | Logging | Sử dụng Pino cho log có cấu trúc (stdout); không log JWT, password, secret | Kiểm tra log CI/Render |
 | Health | `@nestjs/terminus`, GET /health | 200 `{status,db}`, 503 khi DB mất kết nối |
@@ -111,19 +111,17 @@ Frontend được Vercel phục vụ qua HTTPS nhưng **Browser/PWA của ngư�
 | ARCH-WEB | FR-01..04, FR-08..09; NFR-04 | `apps/web/` | ADR-001, ADR-004, ADR-006 |
 | ARCH-API | FR-01..13; NFR-01..03, NFR-06 | `apps/api/src/`, `apps/api/Dockerfile` | ADR-001, ADR-002, ADR-003, ADR-005, ADR-006 |
 | ARCH-PAY | FR-07 | `apps/api/src/payments/` | ADR-005, ADR-007 |
-| ARCH-DB | FR-05..13; NFR-02, NFR-03 | `apps/api/prisma/`, `docker-compose.yml` | ADR-002, ADR-004 |
+| ARCH-DB | FR-05..13; NFR-02, NFR-03 | `apps/api/prisma/`, `compose.yaml` | ADR-002, ADR-004 |
 | ARCH-CI | NFR-02, NFR-05, NFR-06 | `.github/workflows/` | ADR-001, ADR-004 |
 | ARCH-REG | NFR-05 | `.github/workflows/`, `apps/api/Dockerfile` | ADR-004 |
 
-## 10. Đồng bộ thiết kế Sprint 2 (dự thảo)
+## 10. Đồng bộ thiết kế Sprint 2
 
-[ADR-007](adr/007-order-payment-design.md) ghi quyết định về số tiền Int, snapshot, index, FK Payment và migration. PrismaService dự kiến kết nối lười; health cần thử DB up/down và không lộ DSN. Nếu Docker vẫn migrate trước start, container có thể không chạy khi DB down. Đây là thiết kế mục tiêu, chưa khẳng định khớp schema thực tế của Phong.
+[ADR-007](adr/007-order-payment-design.md) mô tả số tiền Int, snapshot, index, FK Payment và migration. Các quyết định đã hiện thực được đối chiếu với schema/service; FR-10 vẫn là Should chưa triển khai. PrismaService kết nối lười; nếu Docker migrate trước startup thì DB down vẫn có thể ngăn container khởi động.
 
-## 11. Trạng thái thực thi 30/11/2026
+## 11. Trạng thái thực thi 04/12/2026
 
-- Sandbox V2.3: 276 regression + 16 integration đã đạt, 11 API có OpenAPI ngoài production; [minh chứng](../verification/sandbox-v2.3/README.md).
-- Strict parser hiện thực các DTO Orders/Payments/Staff; không thay thế bằng class-validator tự động nếu chưa chứng minh tương đương validation. PrismaService hiện eager `$connect()` khi init; lazy connect vẫn là mục tiêu ADR, không phải hiện trạng. INT-T12 chỉ chứng minh outage sau khởi động và recovery.
-- Main tại 7ffacb7 chưa có API; CI evidence PR #11 đã merge, chưa chứng minh full pipeline. Deployment Diagram, frontend Sprint 2, Compose, CD và production cần phối hợp với Phong. Không dùng sơ đồ C4 làm bằng chứng deployment.
-- Giữ nguyên ranh giới modular monolith, actor, MoSCoW và ADR đã được chấp nhận. Các đề xuất mới cần review chung.
-
-Mốc 04/12/2026: [Deploy-01](../diagrams/deployment-production.md) và [CD #3](../verification/production-20261204/cd-production.md) bổ sung kiến trúc triển khai thực tế; các ghi chú snapshot cũ ở trên là lịch sử.
+- [Sandbox V2.3](../verification/sandbox-v2.3/README.md) là minh chứng lịch sử, không phải trạng thái mới nhất.
+- Strict parser hiện thực Auth/Orders/Payments/Staff. PrismaService kết nối lười; INT-T12 xác minh outage, khởi động API khi DB down và recovery ở môi trường integration, không phải cold start production.
+- Main 2d896ee đã có backend, frontend Sprint 2, Compose, CI/CD và [Deploy-01](../diagrams/deployment-production.md). [Final 1](../verification/final-20261204/README.md) ghi minh chứng đã có và giới hạn production. Không dùng C4 thay minh chứng deployment.
+- Giữ nguyên ranh giới modular monolith, actor và MoSCoW; các đề xuất mới cần review chung. Credential rotation, hậu kiểm DB và release cuối vẫn cần bằng chứng.

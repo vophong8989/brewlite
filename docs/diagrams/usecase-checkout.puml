@@ -72,7 +72,8 @@ end note
 note bottom of UC02
   WALLET hoặc CARD; dùng module
   Payment Simulator nội bộ NestJS.
-  Idempotency-Key bắt buộc, theo user.
+  Idempotency-Key bắt buộc,
+  phạm vi theo user.
 end note
 
 legend bottom
@@ -80,6 +81,7 @@ legend bottom
   |<#E8F3FF> Xanh nhạt | Must |
   |<#FFF2CC> Vàng nhạt | Should (tùy chọn) |
   UC-17 và UC-18 chuyên biệt hóa UC-02.
-  Không có Payment Gateway hoặc Shipping Company.
+  Không có Payment Gateway
+  hoặc Shipping Company.
 endlegend
 @enduml

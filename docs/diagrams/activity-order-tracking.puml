@@ -1,5 +1,5 @@
 @startuml
-title BrewLite — Theo dõi đơn của Customer (thiết kế FR-09)
+title BrewLite — Theo dõi đơn của Customer (FR-09)
 skinparam shadowing false
 skinparam backgroundColor #FFFFFF
 skinparam activityBackgroundColor #E8F3FF
@@ -10,7 +10,7 @@ start
 repeat
   :GET /orders/:id với JWT;
   |NestJS API|
-  :Kiểm tra quyền sở hữu; trả trạng thái;
+  :Kiểm tra quyền sở hữu\nTrả trạng thái;
   |Next.js UI|
   if (HTTP 200?) then (Có)
     :Cập nhật trạng thái;

@@ -34,4 +34,4 @@
 - [Activity lifecycle](activity-end-to-end.puml) thể hiện thứ tự nghiệp vụ, không đồng bộ hai session. [Activity tracking](activity-order-tracking.puml) mô tả polling độc lập mỗi 5 giây, READY thông báo, dừng khi trạng thái cuối hoặc rời màn hình; không dừng tác vụ nhân viên.
 - [State Order](state-order.puml) phân biệt chuyển trạng thái Must đã kiểm thử và CANCELLED (FR-10) chưa triển khai.
 - Read Committed, khóa Product trước đọc và kiểm tra tồn kho. Thanh toán khóa Order đúng chủ, replay trước kiểm tra PENDING. Xem [ADR-007 bổ sung](../architecture/adr/007-sandbox-v2.3-addendum.md).
-- INT-T03/04/05/06/07/09/11, INT-X02/03/04 đã đạt sandbox; UI vẫn là thiết kế mục tiêu. Giữ các liên kết FR/UC/AC ở bảng trên.
+- INT-T03/04/05/06/07/09/11, INT-X02/03/04 đã đạt sandbox; Đây là mốc sandbox lịch sử; UI Sprint 2 đã hiện thực, xem [E2E local](../verification/frontend-sprint2.md). Giữ các liên kết FR/UC/AC ở bảng trên.

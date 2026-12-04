@@ -1,6 +1,6 @@
 # Bối cảnh và phạm vi (Context and Scope)
 
-**Phiên bản:** 1.0  
+**Phiên bản:** 1.1 (đối chiếu hiện thực 04/12/2026; chờ review Final 2B)
 **Ngày:** 16/11/2026  
 **Dự án:** BrewLite - Ứng dụng đặt đồ uống tại quán cà phê  
 **Nhóm thực hiện:** Phan Tấn Tài và Võ Quốc Phong
@@ -201,4 +201,4 @@ Các nội dung dưới đây không thuộc phạm vi thực hiện của Assig
 | RSK-14 | Seed tài khoản STAFF/MANAGER không an toàn hoặc làm lộ mật khẩu quản trị. | Cao | Đọc mật khẩu từ biến môi trường, không hardcode; không commit hoặc ghi mật khẩu vào log; kiểm tra cấu hình seed và phân quyền. |
 | RSK-15 | Nếu không triển khai FR-10, đơn PENDING bị bỏ dở giữ tồn kho vì tồn kho đã bị trừ khi tạo đơn; trạng thái CANCELLED cũng không có luồng tự động kích hoạt. | Trung bình | Ưu tiên FR-10 ngay sau Must. Nếu không thực hiện, ghi rõ giới hạn trong SRS và README. Xem xét bổ sung thao tác hủy đơn thủ công cho STAFF/MANAGER nếu được đưa vào phạm vi, hoặc tái tạo tồn kho bằng seed khi demo. |
 
-**Cập nhật đề xuất:** 25/11/2026, bản 1.1 (chờ review của hai thành viên; chưa phải minh chứng triển khai).
+**Lịch sử cập nhật:** 25/11/2026, bản 1.1. Trạng thái hiện thực xem ma trận truy vết và minh chứng Final 1; không thay đổi phạm vi.
