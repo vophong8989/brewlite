@@ -21,6 +21,7 @@ COPY --chown=node:node --from=builder /app/package-lock.json ./
 COPY --chown=node:node --from=builder /app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /app/dist ./dist
 COPY --chown=node:node --from=builder /app/prisma ./prisma
+COPY --chown=node:node --from=builder /app/src ./src
 COPY --chown=node:node --from=builder /app/tsconfig.json ./tsconfig.json
 
 USER node
