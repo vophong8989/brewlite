@@ -128,6 +128,8 @@ brewlite/
 
 ---
 
+Mốc 04/12/2026 sau PR #23/#24: 339 test local PASS, E2E 4 nhóm PASS từ clean clone c343606 với database demo mới và Docker cache; p95 trước hotfix 91,98 ms. [Minh chứng Final 1](docs/verification/final-20261204/README.md).
+
 ## 6. Đóng gói (Build)
 
 - Web: `npm run build` tại `apps/web`, cấu hình `NEXT_PUBLIC_API_URL`.
@@ -148,7 +150,7 @@ brewlite/
 - API: [https://brewlite-api-2ifr.onrender.com](https://brewlite-api-2ifr.onrender.com)
 - Health: [https://brewlite-api-2ifr.onrender.com/health](https://brewlite-api-2ifr.onrender.com/health)
 
-Render Live, Vercel Ready, PostgreSQL Available; SQL có 3 migration hoàn tất và snapshot cuối 3 đơn COMPLETED/3 thanh toán SUCCESS. Chưa đối chiếu từng giao dịch; cần xác minh lại menu và health lúc demo. Không dùng các URL database hoặc credential trong README. Database external access và credential đã lộ còn cần xử lý theo [security audit](docs/security-audit.md). Free tier có cold start và giới hạn thời gian lưu DB; cần đảm bảo URL hoạt động lúc chấm.
+Render Live, Vercel Ready, PostgreSQL Available; SQL có 3 migration hoàn tất và snapshot cuối 3 đơn COMPLETED/3 thanh toán SUCCESS. Chưa đối chiếu từng giao dịch; cần xác minh lại menu và health lúc demo. Không dùng các URL database hoặc credential trong README. Database external access đã chặn theo Render dashboard; hậu kiểm health/menu và credential rotation còn mở theo [security audit](docs/security-audit.md). Free tier có cold start và giới hạn thời gian lưu DB; cần đảm bảo URL hoạt động lúc chấm.
 
 ---
 
@@ -172,4 +174,4 @@ Render Live, Vercel Ready, PostgreSQL Available; SQL có 3 migration hoàn tất
 
 Cột "Trạng thái" được cập nhật khi PR tương ứng merge vào `main`. Tài liệu đã merge không đồng nghĩa quyết định thiết kế đã được cả nhóm phê duyệt hoặc tính năng đã nghiệm thu.
 
-**Giới hạn tại mốc sau PR #18 (03/12/2026):** V2.7 và Frontend Sprint 2 đã chạy cùng nhau local. [Minh chứng R3](docs/verification/frontend-sprint2.md) · [Truy vết](docs/traceability-matrix.md). PR #17 và #18 đã merge với 2 checks PASS mỗi PR. Mốc 04/12: có minh chứng bootstrap production, CI main và GHCR; CD #3 deploy/smoke PASS; trigger tự động sau CI chưa có ảnh riêng; PWA cài đặt chưa xác nhận. FR-02 mới lọc danh mục phía client, chưa có lọc giá hoặc query API; FR-10/11/12/13 chưa triển khai. Đơn PENDING bỏ dở có thể giữ tồn kho. Thanh toán là mô phỏng, không dùng tiền thật.
+**Giới hạn tại mốc sau PR #18 (03/12/2026):** V2.7 và Frontend Sprint 2 đã chạy cùng nhau local. [Minh chứng R3](docs/verification/frontend-sprint2.md) · [Truy vết](docs/traceability-matrix.md). PR #17 và #18 đã merge với 2 checks PASS mỗi PR. Mốc 04/12: có minh chứng bootstrap production, CI main và GHCR; CD #3 deploy/smoke PASS; CD #6 tự động PASS trên c343606; PWA local cài đặt thành công; nguồn production của ảnh app thứ hai chưa xác nhận. [Final 1](docs/verification/final-20261204/README.md). FR-02 mới lọc danh mục phía client, chưa có lọc giá hoặc query API; FR-10/11/12/13 chưa triển khai. Đơn PENDING bỏ dở có thể giữ tồn kho. Thanh toán là mô phỏng, không dùng tiền thật.

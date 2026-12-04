@@ -1,6 +1,6 @@
 # Release notes — ứng viên v1.0.0
 
-Trạng thái: dự thảo, chưa tạo tag/release nghiệm thu. Mốc main được rà soát: `cfe33b6bdb8c3984ce4ed78be5cedf0f194efa82`, 04/12/2026. SHA phát hành cuối phải được cập nhật sau khi PR tài liệu, deployment diagram và CD được nghiệm thu.
+Trạng thái: dự thảo, chưa tạo tag/release nghiệm thu. Mốc main được rà soát: `c34360636d20992be88b7303ffc990685089604d`, 04/12/2026. SHA phát hành cuối phải được cập nhật sau khi PR tài liệu, deployment diagram và CD được nghiệm thu.
 
 ## Thay đổi chính
 
@@ -8,6 +8,8 @@ Trạng thái: dự thảo, chưa tạo tag/release nghiệm thu. Mốc main đ�
 - Sprint 2: size/topping, giỏ hàng client, đăng ký/đăng nhập JWT, tạo đơn với giá server và trừ kho trong transaction, thanh toán Ví/Thẻ mô phỏng có idempotency, lịch sử, polling và quầy pha chế phân quyền.
 - API V2.7: bảo toàn logic giao dịch và hợp đồng V2.3; đơn giản hóa mã order/payment để dễ đọc. Có health check, validate và xử lý lỗi.
 - Delivery: Compose local, CI full stack, Secret Scan, CD gate và image GHCR theo commit; Render và Vercel đã có bản triển khai.
+
+- Hotfix bảo mật PR #23/#24: cross-spawn 7.1.2 cho API và web, chỉ thay đổi dependency.
 
 ## Kiểm thử và triển khai
 
@@ -17,14 +19,16 @@ Trạng thái: dự thảo, chưa tạo tag/release nghiệm thu. Mốc main đ�
 | Backend Sprint 2 local | 301 regression + 17 PostgreSQL integration = 318/318 |
 | Frontend R3 local | 21/21 Jest, 4 nhóm browser smoke PASS; Compose/HTTP smoke PASS |
 | CI main | #28 Success ở cfe33b6 |
-| CD | #1 deploy skipped (lịch sử); [#3](verification/production-20261204/cd-production.md) gate/image/deploy và smoke PASS, main 0b71498 |
+| CD | #1 deploy skipped (lịch sử); [#3](verification/production-20261204/cd-production.md) gate/image/deploy và smoke PASS, main 0b71498; CD #6 tự động PASS trên c343606 |
 | Production | 10 bảng, 3 migration hoàn tất, 9 sản phẩm; snapshot cuối 3 đơn COMPLETED và 3 payment SUCCESS; lịch sử và staff queue có ảnh |
 
 [Danh mục minh chứng](evidence-index.md) · [Chi tiết production](verification/production-20261204/README.md).
 
+Clean clone main c343606, E2E PASS; 339 test local sau hotfix; p95 91,98 ms (trước hotfix), PWA local cài thành công. [Final 1](verification/final-20261204/README.md).
+
 ## Giới hạn đã biết
 
-FR-02 lọc danh mục client, chưa lọc giá. FR-10/11 (Should) và FR-12/13 (Could) chưa triển khai; PENDING bỏ dở giữ tồn kho. Chưa có idempotency cho tạo đơn. Thanh toán chỉ mô phỏng. Chưa xác nhận PWA cài đặt, p95, lần CD tự kích hoạt sau CI, rollback production, DB không public trực tiếp và xử lý credential đã lộ. Render free có cold start; không cam kết uptime. Không suy ra mọi AC đạt từ số test.
+FR-02 lọc danh mục client, chưa lọc giá. FR-10/11 (Should) và FR-12/13 (Could) chưa triển khai; PENDING bỏ dở giữ tồn kho. Chưa có idempotency cho tạo đơn. Thanh toán chỉ mô phỏng. PWA local đã cài; chưa xác nhận nguồn production của ảnh app thứ hai. CD #6 tự động PASS; DB external blocked theo dashboard nhưng hậu kiểm và credential rotation chưa xác nhận. Rollback production chưa diễn tập. Render free có cold start; không cam kết uptime. Không suy ra mọi AC đạt từ số test.
 
 ## Nâng cấp, vận hành và rollback
 

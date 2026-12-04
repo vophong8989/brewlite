@@ -20,9 +20,9 @@ Tổng hợp tiến độ đến 04/12/2026 từ tài liệu, mã nguồn và k�
 | Local test | 318 backend + 21 web; E2E R3 4 nhóm PASS |
 | CI full stack | PR #19 và CI #28 thành công |
 | Production bootstrap | Render Live, Vercel Ready, PostgreSQL Available; SQL/ảnh nghiệp vụ đã lưu |
-| CD production | CD #3 gate/image/deploy và smoke PASS; kích hoạt thủ công |
+| CD production | CD #3 thủ công PASS; CD #6 tự động PASS trên c343606 |
 | Backlog mở rộng | FR-02 một phần, FR-10..13 chưa hoàn thành |
-| Bàn giao | Đang hoàn thiện: deployment diagram, bảo mật, release/tag, demo, tài liệu và minh chứng cuối |
+| Bàn giao | Deployment diagram merge #22; hotfix #23/#24; clean clone và E2E PASS; còn hậu kiểm DB, release/tag, demo và hồ sơ cuối |
 
 **Demo đề xuất:** menu → size/topping → giỏ → đăng nhập → đặt đơn → thanh toán mô phỏng → nhân viên PAID/PREPARING/READY/COMPLETED → khách xem lịch sử. Kiểm thử lỗi, replay và RBAC trên local riêng. Không dùng production để chạy test phá dữ liệu.
 
@@ -33,8 +33,10 @@ Tổng hợp tiến độ đến 04/12/2026 từ tài liệu, mã nguồn và k�
 | Giữ migration/seed Sprint 1 khi tích hợp V2.7; test regression và integration riêng | Wrapper PowerShell làm mất tham số `--local` | Tài: ghi lệnh Node trực tiếp trong README, lưu exit code |
 | Test DB riêng và concurrency | Rủi ro stock bị giữ ở PENDING bỏ dở | Tài + Phong: ghi rõ giới hạn; quyết định FR-10 sau khi chốt Must |
 | E2E R3 sửa selector mà không sửa nghiệp vụ | Locator trùng label và timeout; runner Ubuntu không tương thích Playwright | Phong: pin runner/Playwright, giữ locator ổn định, lưu log đỏ/xanh |
-| CI gate kiểm tra SHA, Secret Scan, registry | Deploy skipped do cấu hình chưa bật | Phong: đã chạy CD #3 và smoke PASS; lưu log, xác minh trigger tự động nếu cần |
-| Có ảnh và SQL production | Minh chứng ban đầu chưa được lưu; credential DB đã lộ và external access mở khi kiểm tra | Cả nhóm: lưu evidence theo mốc, đổi credential, hạn chế DB external access, không gửi secret |
+| CI gate kiểm tra SHA, Secret Scan, registry | Deploy skipped do cấu hình chưa bật | Phong: đã chạy CD #3 và CD #6 tự động PASS; lưu raw log |
+| Có ảnh và SQL production | Minh chứng ban đầu chưa được lưu; credential DB đã lộ và external access mở khi kiểm tra | Cả nhóm: lưu evidence theo mốc, DB external đã chặn; hậu kiểm và credential rotation còn mở; không gửi secret |
+
+Sự cố ổ C đầy khiến Docker gián đoạn; dọn dung lượng và chạy lại PASS, không sửa code. Bổ sung kiểm tra dung lượng trước build. [Final 1](verification/final-20261204/README.md).
 
 ## Kết thúc sprint và chốt nhóm
 

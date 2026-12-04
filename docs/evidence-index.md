@@ -12,6 +12,7 @@ Mốc rà soát: 04/12/2026. Bản gốc do nhóm lưu riêng; các tài liệu 
 | EV-06 | `BrewLite-Production-Evidence (1).zip` | 7 ảnh + 1 bản SQL tổng hợp, 06-Test-Logs trống; CI #28, CD #1 deploy skipped, Render Live, Vercel Ready, DB và đơn hàng | [Production](verification/production-20261204/README.md) |
 | EV-07 | `Phase6C-R2-Trial-20261130-082401-767.zip` | npm audit backend ở mốc thử nghiệm cũ; không đại diện audit toàn main hiện tại | [Security audit](security-audit.md) |
 | EV-08 | CD #3, main 0b71498, hai ảnh GitHub Actions | Gate/image/deploy PASS; smoke HTTPS/API/browser chỉ đọc PASS; trigger thủ công | [PROD-09/10](verification/production-20261204/cd-production.md) |
+| EV-09 | Final 1A–1G, 04/12/2026 | p95, audit, clean clone, E2E, mobile/PWA local, CD #6 tự động và DB external blocked; giới hạn nêu rõ | [Final 1](verification/final-20261204/README.md) |
 
 Không cộng 51 test Sprint 1 hoặc các lần regression lặp lại vào 318 test Sprint 2. 318 backend + 21 web = 339 test local tại các mốc tương ứng, thêm một kịch bản browser smoke chia bốn nhóm. Không gọi đây là 339 test production.
 
